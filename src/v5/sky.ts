@@ -84,10 +84,9 @@ export function atmosphere(scene: T.Scene) {
   }
 }
 
-// Resolve highlight glow and depth-dependent blur in one pass on faster GPUs.
+// Preserve the original center sample. Only bright highlights contribute to the halo.
 export function optics(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera) {
   const rt = new T.WebGLRenderTarget(1, 1, {
-    depthTexture: new T.DepthTexture(1, 1),
     type: T.HalfFloatType,
     samples: 2,
   })
@@ -98,31 +97,22 @@ export function optics(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Pers
     depthWrite: false,
     uniforms: {
       frame: { value: rt.texture },
-      zMap: { value: rt.depthTexture },
       pixel: { value: new T.Vector2() },
-      focus: { value: 13 },
-      velocity: { value: new T.Vector2() },
     },
     fragmentShader: `
  varying vec2 uv0;
- uniform sampler2D frame,zMap;
+ uniform sampler2D frame;
  uniform vec2 pixel;
- uniform float focus;
- uniform vec2 velocity;
  void main(){
- float z=texture2D(zMap,uv0).x;
- float d=4./(40.-39.9*z);
  vec3 col=texture2D(frame,uv0).rgb;
- float blur=min(3.,abs(d-focus)*.28);
  vec3 glow=vec3(0.);
  vec2 dir=vec2(1.,0.);
  for(int i=0;i<12;i++){
  dir=mat2(-.737,.676,-.676,-.737)*dir;
  vec2 off=dir*pixel*sqrt((float(i)+1.)/12.);
- col+=texture2D(frame,uv0+off*blur+velocity*(float(i)/11.-.5)).rgb;
  glow+=max(texture2D(frame,uv0+off*16.).rgb-.65,vec3(0.));
  }
- gl_FragColor=vec4(col/13.+glow*.016,1.);
+ gl_FragColor=vec4(col+glow*.008,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`,
@@ -131,12 +121,10 @@ export function optics(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Pers
   plane.frustumCulled = false
   pass.add(plane)
   return {
-    render(vx = 0, vy = 0) {
-      mat.uniforms.velocity.value.set(vx, vy)
+    render() {
       const size = renderer.getDrawingBufferSize(new T.Vector2())
       rt.setSize(size.x, size.y)
       mat.uniforms.pixel.value.set(1 / size.x, 1 / size.y)
-      mat.uniforms.focus.value = camera.position.z
       renderer.setRenderTarget(rt)
       renderer.render(scene, camera)
       renderer.setRenderTarget(null)

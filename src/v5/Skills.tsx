@@ -1,3 +1,4 @@
+import marks from './marks.json'
 import { useState } from 'react'
 import { useLang } from '../i18n/LanguageProvider'
 import { planets, words, works } from './catalog'
@@ -23,9 +24,9 @@ export default function Skills() {
         </h2>
         <p>
           {t(
-            'Chọn một hành tinh để xem công nghệ được dùng ở đâu.',
-            'Pick a planet to see where I used the technology.',
-            '행성을 선택해 기술을 적용한 프로젝트를 확인하세요.',
+            'Chọn logo để xem công nghệ được dùng ở đâu.',
+            'Pick a logo to see where I used the technology.',
+            '로고를 선택해 기술을 적용한 프로젝트를 확인하세요.',
           )}
         </p>
         <div className="clusters">
@@ -84,6 +85,12 @@ export default function Skills() {
               setCategory('')
             }}
           >
+            <svg className="skill-mark" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                fill={marks[p.name as keyof typeof marks].color}
+                d={marks[p.name as keyof typeof marks].path}
+              />
+            </svg>
             {p.name}
           </button>
         ))}

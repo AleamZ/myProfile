@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import * as T from 'three'
+import { planets } from './catalog'
 import { world } from './world'
 import { sceneProgress } from '../v3/journey'
 import type { Signal } from './motion'
@@ -111,6 +112,17 @@ it.each([
       next((now += 50))
       const [stage, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
       const robot = stage.children.find((child) => child instanceof T.Group)!
+      if (p === 10) {
+        for (const tech of planets) {
+          const logo = stage.getObjectByName(tech.name) as T.Mesh
+          expect(logo.visible).toBe(true)
+          expect(logo.geometry.type).toBe('ExtrudeGeometry')
+          expect(logo.geometry.attributes.position.count).toBeGreaterThan(0)
+          expect(logo.geometry.attributes.color.count).toEqual(
+            logo.geometry.attributes.position.count,
+          )
+        }
+      }
       expect(robot.visible).toBe(true)
       expect(robot.scale.x).toBeGreaterThan(0)
       const center = robot.position.clone().project(camera)

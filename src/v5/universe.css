@@ -399,14 +399,46 @@ dialog::backdrop {
 .no-gl .desk-hit {
   display: none;
 }
+
+#skills .orbit button {
+  --size: clamp(30px, min(4.8vw, 6svh), 65px);
+  margin-top: calc(var(--size) * 0.5);
+}
+#skills .orbit button:first-child {
+  --size: clamp(52px, min(8vw, 10svh), 98px);
+}
+.skill-mark {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  translate: -50% 0;
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+}
+.no-gl .skill-mark {
+  opacity: 1;
+}
 #skills .orbit button::before {
   content: '';
   position: absolute;
-  bottom: 100%;
+  bottom: 90%;
+  height: calc(var(--size) + 12px);
   width: 100%;
-  height: 1.8em;
   left: 0;
 }
+@media (max-width: 760px) {
+  #skills .orbit button {
+    --size: clamp(22px, min(7vw, 3.8svh), 34px);
+  }
+  #skills .orbit button:first-child {
+    --size: clamp(36px, min(12vw, 6svh), 56px);
+  }
+  .skill-mark {
+    bottom: calc(100% + 4px);
+  }
+}
+
 .still h1 b {
   background: none;
   color: inherit;

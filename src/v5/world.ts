@@ -1,3 +1,4 @@
+import { buildLogo } from './logos'
 import { desk } from './desk'
 import { anchor, fly, idlePose, settle } from '../v4/flight'
 import { effects } from '../v4/effects'
@@ -60,11 +61,13 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
   function resize() {
     w = canvas.clientWidth
     h = canvas.clientHeight
+    const budget = [1800000, 3000000, 5200000][quality]
+    const minRatio = quality === 0 && s.quality === 0 ? 0.8 : 1
     renderer.setPixelRatio(
       Math.min(
         devicePixelRatio,
-        quality === 0 ? 1 : quality === 1 ? 1.25 : 1.65,
-        Math.sqrt((quality === 2 ? 1900000 : 1100000) / (w * h)),
+        [1.5, 1.8, 2.25][quality],
+        Math.max(minRatio, Math.sqrt(budget / (w * h))),
       ),
     )
     renderer.setSize(w, h, false)
@@ -82,25 +85,11 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
   const workspace = desk(m)
   let preference = -2,
     greeted = false
-  const satellites = s.tiles.map((button, index) => {
-    const node = m.group(scene)
-    const color = colors[(index + 1) % colors.length]
-    const panel = new T.MeshStandardMaterial({
-      color,
-      emissive: color,
-      roughness: 0.35,
-      metalness: 0.29,
-    })
-    node.add(new T.Mesh(new T.SphereGeometry(index ? 0.78 : 0.48, 24, 16), panel))
-    const belt = new T.MeshBasicMaterial({ color })
-    for (let j = 0; j < (index === 0 ? 3 : 1); j++) {
-      const ring = new T.Mesh(new T.TorusGeometry(1.16, 0.027, 6, 60), belt)
-      ring.rotation.order = 'ZXY'
-      ring.rotation.set(1.21, 0, index ? 0.38 * Math.cos(index) : (Math.PI * j) / 3)
-      node.add(ring)
-    }
-    return { node, panel, button }
-  })
+  const satellites = s.tiles.map((button) => ({
+    button,
+    mark: button.querySelector('.skill-mark') ?? button,
+    node: null as ReturnType<typeof buildLogo> | null,
+  }))
   const projected = new T.Vector3()
   const components: { obj: T.Object3D; home: T.Vector3; delta: T.Vector3; delay: number }[] = []
   let n = 0
@@ -369,7 +358,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     legs[0].rotation.x += tracking * 0.75 + bounce * 0.8
     legs[1].rotation.x += tracking * 0.58 + bounce * 0.69
     for (const limb of legs) limb.rotation.x = blend(limb.rotation.x, -1.35, deskMix)
-    const velocity = fx(t, dt, unit, p, speed, age, landed, idle.yawn, s.still)
+    fx(t, dt, unit, p, speed, age, landed, idle.yawn, s.still)
     u.clock.value = t
     // Keep the light continuous when the mobile anchor switches between sections.
     const lightY = mobile ? blend(y, 0, cross) : y
@@ -387,35 +376,36 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     decor.update(t, step, s.depth, t - sent, width, Math.tanh(speed) + yaw)
     camera.updateMatrixWorld()
     workspace.project(camera, w, h)
-    satellites.forEach(({ node, panel, button }, idx) => {
+    satellites.forEach((entry, idx) => {
+      const { button, mark } = entry
+      if (!entry.node && step > 7.6 && step < 10.2) {
+        entry.node = buildLogo(idx)
+        scene.add(entry.node)
+      }
+      const node = entry.node
+      if (!node) return
       node.visible = i === 9 && button.style.visibility !== 'hidden'
       if (!node.visible) return
-      const r = button.getBoundingClientRect()
+      const r = mark.getBoundingClientRect()
       const distance = camera.position.z - 1
       const ratio = (2 * distance * Math.tan(T.MathUtils.degToRad(camera.fov / 2))) / h
       projected.set(
         (r.x + r.width / 2 - w / 2) * ratio,
-        (h / 2 - r.y + r.height * 0.32) * ratio,
+        (h / 2 - r.y - r.height / 2) * ratio,
         -distance,
       )
       node.position.copy(projected).applyMatrix4(camera.matrixWorld)
       node.quaternion.copy(camera.quaternion)
-      node.rotateZ(0.18 * Math.sin(t + idx))
-      node.scale.setScalar(
-        Math.min(w, h) *
-          (mobile ? 0.033 : 0.026) *
-          (idx === 0 ? 1.56 : 1) *
-          (idx === s.focus ? 1.18 : 1) *
-          ratio,
-      )
-      panel.emissiveIntensity = idx === s.focus ? 0.65 : 0.19
+      const active = idx === s.focus || idx === s.look
+      const angle = s.still ? 0.15 : 0.18 + 0.24 * Math.sin(0.84 * t + idx)
+      node.rotateY(active ? angle * 0.45 : angle)
+      node.rotateX(s.still ? 0 : 0.12 * Math.cos(t + idx))
+      node.scale.setScalar(r.width * ratio * (active ? 1.08 : 1))
+      const dim = button.dataset.dim === 'true' && !active
+      node.material.color.setScalar(dim ? 0.24 : 1)
+      node.material.emissiveIntensity = dim ? 0.02 : active ? 0.25 : 0.09
     })
-    const blur = s.still ? 0 : Math.min(1, Math.abs(speed)) * 0.00084
-    if (quality === 2 && post)
-      post.render(
-        T.MathUtils.clamp(velocity.x * blur, -0.016, 0.016),
-        T.MathUtils.clamp(velocity.y * blur, -0.012, 0.012),
-      )
+    if (quality === 2 && post) post.render()
     else renderer.render(scene, camera)
   }
   const onLoss = () => {
