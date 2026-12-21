@@ -158,6 +158,15 @@ function Robot({ accent, paused }: { accent: string; paused: boolean }) {
         ))}
       </div>
       <div className="flight">
+        <div className="orbit">
+          <i />
+          <i />
+        </div>
+        <div className="stars" aria-hidden="true">
+          ✦
+        </div>
+        <div className="shade" />
+
         <button
           className="model"
           aria-label={copy[lang][8] + ' / ' + copy[lang][4]}
@@ -375,14 +384,6 @@ export default function Studio() {
             </div>
           </div>
           <div className="stage">
-            <div className="orbit">
-              <i />
-              <i />
-            </div>
-            <div className="stars" aria-hidden="true">
-              ✦
-            </div>
-            <div className="shade" />
             <Robot accent={palette[color]} paused={paused} />
             <div className="console">
               <Rotate3D size={18} />

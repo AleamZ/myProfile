@@ -296,8 +296,8 @@ p {
 .flight .model {
   height: 100%;
 }
-.flight[data-chapter]:not([data-chapter='home']) ~ .exploded,
-.stage:has(.flight[data-chapter]:not([data-chapter='home'])) .console {
+.intro[data-away] .exploded,
+.intro[data-away] .console {
   visibility: hidden;
 }
 .still .stage .exploded,
@@ -310,10 +310,15 @@ p {
   inset: 0 auto auto 0;
   will-change: transform;
 }
-.flight[data-chapter]:not([data-chapter='home'])::before {
+.flight[style]::before {
   content: '';
   position: absolute;
-  inset: 0;
+  width: var(--diameter);
+  height: var(--diameter);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: var(--depart);
   pointer-events: none;
   background: radial-gradient(
     ellipse closest-side,
@@ -321,18 +326,34 @@ p {
     transparent
   );
 }
+.flight[style]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  width: calc(var(--diameter) * 0.51);
+  height: calc(var(--diameter) * 0.08);
+  left: 50%;
+  top: 84%;
+  transform: translateX(-50%);
+  opacity: var(--halo);
+  background: radial-gradient(ellipse, #253b762e, transparent 70%);
+}
+.flight .model {
+  z-index: 1;
+}
 .chapter-rail {
   display: none;
 }
 .exploded,
 .console {
-  z-index: 3;
+  opacity: var(--controls, 1);
+  z-index: 7;
 }
 .orbit,
-.stars,
-.shade,
-.exploded,
-.console {
+.stars {
+  opacity: max(0, 1 - var(--depart, 0) * 2);
+}
+.shade {
   opacity: calc(1 - var(--depart, 0));
 }
 @media (min-width: 761px) {
@@ -536,6 +557,8 @@ p {
   margin-block: 0;
 }
 .lower > * {
+  position: relative;
+  z-index: 8;
   gap: 8px;
 }
 .lower a {

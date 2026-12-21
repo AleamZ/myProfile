@@ -312,22 +312,25 @@ export function mountRobot(canvas: HTMLCanvasElement, pose: Pose, failed: () => 
       skills = third - lastStep,
       contact = lastStep
     const phase = pose.local * Math.PI
-    const weights = [work, history, skills, contact]
+    const bank = Math.sin(dock * Math.PI)
+    const weights = [work, history, skills, contact].map(weight =>
+      T.MathUtils.smoothstep(weight, 0.45, 1),
+    )
     props.forEach((prop, i) => {
       prop.visible = weights[i] > 0.002
       prop.scale.setScalar(Math.max(0.001, weights[i]))
     })
     laptop.scale.multiplyScalar(0.88)
-    laptop.rotation.y = -0.38 + 0.11 * Math.cos(t)
+    laptop.rotation.y = -0.46 + 0.045 * Math.cos(t)
     laptop.rotation.z = 0.04 * Math.sin(t * 1.6)
-    laptop.position.y = -1.19 + 0.06 * Math.sin(t * 2)
+    laptop.position.set(-0.26, -1.14 - 0.48 * (1 - weights[0]) + 0.04 * Math.sin(t * 1.8), 1.1)
     lid.rotation.x = 1.48 - (1.69 + 0.11 * Math.sin(phase)) * work
     clock.rotation.y = -0.32 + 0.22 * Math.sin(phase)
     clock.rotation.x = 0.13
     hand.rotation.z = -phase * 2 - t * 0.29
     if (atom.visible)
       tokens.forEach((token, i) => {
-        const a = t * 0.5 + phase * 1.6 + (i * Math.PI) / 3
+        const a = t * 0.5 + phase * 2 + (i * Math.PI) / 3
         token.position.set(2.14 * Math.cos(a), 2.14 * Math.sin(a), 0)
         token.quaternion.copy(token.parent!.quaternion).invert()
         token.rotateY(0.35 * Math.cos(a))
@@ -345,11 +348,11 @@ export function mountRobot(canvas: HTMLCanvasElement, pose: Pose, failed: () => 
     plane.rotation.set(0.44, angle - Math.PI / 2, -0.37)
     trail.forEach((o, i) => {
       o.visible = plane.visible
-      o.scale.setScalar(contact)
+      o.scale.setScalar(weights[3])
       flight(o, angle - (i + 3) * 0.092)
     })
     paint.color.set(pose.color)
-    split += ((pose.exploded ? 1 : 0) - split) * k
+    split += ((pose.exploded ? 1 - dock : 0) - split) * k
     root.scale.setScalar((1 - 0.19 * split) * (1 - 0.32 * dock - 0.13 * skills + 0.06 * work))
     head.position.y = 1.02 + 0.39 * split
     eyes.position.z = 1.09 + 0.34 * split
@@ -360,21 +363,23 @@ export function mountRobot(canvas: HTMLCanvasElement, pose: Pose, failed: () => 
       arms[i].position.x = side * (0.76 + 0.62 * split)
       legs[i].position.y = -1.24 - 0.39 * split
     }
-    root.position.y = Math.sin(t * 1.8) * 0.08 + 0.38 * work + 0.15 * history + 0.08 * skills
+    root.position.x = 0.13 * work
+    root.position.y = Math.sin(t * 1.8) * 0.056 + 0.34 * work + 0.08 * history + 0.05 * skills
     root.rotation.y +=
       (-0.37 -
         0.25 * split +
         pose.yaw * 0.86 +
-        dock * Math.PI * 2 +
-        0.56 * history +
+        0.31 * bank -
+        0.11 * work +
+        0.2 * history +
         0.29 * skills +
         0.17 * contact -
         root.rotation.y) *
       k
-    root.rotation.z = 0.07 + 0.04 * Math.sin(t * 1.37)
+    root.rotation.z = 0.07 - 0.09 * work - 0.16 * bank + 0.036 * Math.sin(t * 1.37)
     head.rotation.y += (Math.sin(pose.yaw) * 0.32 - head.rotation.y) * k
-    head.rotation.x += (pose.pitch * 0.34 + work * 0.17 + 0.044 * Math.sin(t * 2) - head.rotation.x) * k
-    head.rotation.z = 0.065 + 0.062 * Math.cos(t * 1.43)
+    head.rotation.x += (pose.pitch * (0.34 - 0.2 * dock) + work * 0.23 + 0.044 * Math.sin(t * 2) - head.rotation.x) * k
+    head.rotation.z = 0.065 - 0.09 * work + 0.04 * Math.cos(t * 1.43)
     eyes.scale.y = pose.paused ? 1 : 1 - 0.92 * Math.pow(Math.max(0, Math.cos(1.7 * t + 2)), 160)
     arms[0].rotation.z = -0.42 + 0.12 * Math.sin(t * 1.5)
     arms[1].rotation.z = 1.02 + wave * (1.11 + 0.21 * Math.sin(t * 12)) + 0.13 * Math.cos(2 * t)
@@ -385,8 +390,8 @@ export function mountRobot(canvas: HTMLCanvasElement, pose: Pose, failed: () => 
     legs[0].rotation.z = -0.25
     legs[1].rotation.z = 0.15
 
-    arms[0].rotation.x -= work * 1.18
-    arms[1].rotation.x -= work * 0.71
+    arms[0].rotation.x -= work * (0.85 + 0.075 * Math.sin(t * 9))
+    arms[1].rotation.x -= work * (0.37 - 0.075 * Math.sin(t * 9))
     arms[1].rotation.z += contact * (1.09 + 0.28 * Math.sin(t * 6)) + skills * 0.45 - work * 0.76
     arms[0].rotation.z -= history * (0.87 + 0.44 * Math.sin(phase)) + skills * 0.91
     legs[0].rotation.x -= work * 0.46

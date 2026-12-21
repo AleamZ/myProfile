@@ -28,3 +28,9 @@ it('reverses the transition continuously without negative scene weights', () => 
 it('updates the transition after expanding a job', () => {
   expect(sampleJourney(3700, 800, [900, 2600, 4400, 5500], 5230).index).toBe(2)
 })
+
+it('begins desktop flight on the first scroll while allowing the mobile hero to enter', () => {
+  expect(sampleJourney(100, 800, tops, 4530, true).values[0]).toBeGreaterThan(0)
+  expect(sample(100).values[0]).toBe(0)
+  expect(sampleJourney(804, 800, tops, 4530, true).values[0]).toBe(1)
+})
