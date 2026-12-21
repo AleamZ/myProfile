@@ -1,3 +1,4 @@
+import { gameModels } from './gameModels'
 import * as T from 'three'
 import type { createMascot } from '../studio/mascot'
 import { ease } from './journey'
@@ -106,51 +107,16 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
   graph.position.y = -0.32
   const island = group(land, 0, -1.32)
   const grass = mat('#579f32'),
-    pine = mat('#146345'),
-    wood = mat('#a55b35'),
     rock = mat('#664537'),
     gold = mat('#eb8e25')
   part(island, new T.CylinderGeometry(2.36, 0.91, 1.36, 9), rock, 0, -0.75, 0)
   part(island, new T.CylinderGeometry(2.32, 2.43, 0.29, 9), grass, 0, 0, 0)
-  const lake = disk(island, mat('#2fd9fe'), 1.06, 0.06, 0.43, 0.155, 0.56)
-  lake.scale.z = 0.63
-  for (let i = 0; i < 12; i++) {
-    const a = i * 2.4
-    const tree = group(island, 1.92 * Math.cos(a), 0.12, 1.9 * Math.sin(a))
-    tree.scale.setScalar(0.42 + (i % 4) * 0.18)
-    disk(tree, wood, 0.08, 0.61, 0, 0.25, 0)
-    for (let k = 0; k < 3; k++)
-      part(
-        tree,
-        new T.ConeGeometry(0.43 - 0.076 * k, 0.72, 7),
-        i % 3 ? pine : gold,
-        0,
-        0.69 + k * 0.29,
-        0,
-      )
-  }
-  const hut = group(island, -0.95, 0.15, 0.35)
-  box(hut, mat('#ffe1a1'), 0.88, 0.69, 0.82, 0.03, 0, 0.34, 0)
-  part(hut, new T.ConeGeometry(0.86, 0.67, 4), mat('#ce5226'), 0, 1, 0).rotation.y = Math.PI / 4
-  box(hut, wood, 0.25, 0.46, 0.05, 0.02, 0, 0.23, 0.415)
+  const lake = disk(island, mat('#158eba'), 1.19, 0.06, 0.08, 0.155, 0.91)
+  lake.scale.set(0.78, 1, 0.86)
+  const games = gameModels(group(island), group(sea))
   const leaves = Array.from({ length: 22 }, (_, i) =>
     part(land, new T.OctahedronGeometry(0.09), i % 2 ? gold : grass, 0, 0, 0),
   )
-  const school = Array.from({ length: 6 }, (_, i) => {
-    const fish = group(sea),
-      skin = i % 2 ? gold : mat('#33cadd')
-    const body = ball(fish, skin, 0.32, 0, 0, 0)
-    body.scale.set(1.8, 0.98, 0.74)
-    const fin = part(fish, new T.ConeGeometry(0.33, 0.46, 4), skin, -0.66, 0, 0)
-    fin.rotation.z = -Math.PI / 2
-    fin.scale.z = 0.22
-    for (const sign of [-1, 1]) {
-      ball(fish, shine, 0.087, 0.31, 0.075, 0.18 * sign)
-      ball(fish, rubber, 0.05, 0.33, 0.082, 0.24 * sign)
-    }
-    fish.scale.setScalar(0.46 + 0.11 * i)
-    return { fish, fin }
-  })
   const bubbles = Array.from({ length: 26 }, () => hoop(sea, 0.065, 0.007, mint))
   const vinyl = group(record, 0, -0.39, 0)
   disk(vinyl, rubber, 2.04, 0.14, 0, 0, 0, 'z')
@@ -242,6 +208,7 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
       g.visible = i === index && amount > 0.005
       if (g.visible) g.scale.setScalar(amount)
     })
+    games.update(t, step)
     dust.rotation.z = t * 0.012 + step * 0.13
     dust.position.z = 2 * Math.sin(step * Math.PI)
     arcs.forEach((o, i) => (o.rotation.z = t * (0.27 + i * 0.08) + i * 2.1))
@@ -251,7 +218,7 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
       test.rotation.x = 0.12
     }
     if (index === 2) {
-      island.rotation.set(0.29, 0.41 * Math.sin(t * 0.42) + depth, 0.01)
+      island.rotation.set(0.38, -0.2 + 0.23 * Math.sin(t * 0.33) + 0.24 * (depth - 0.5), 0.01)
       leaves.forEach((o, i) => {
         o.position.set(
           2.76 * Math.cos(i * 7 + t * 0.58),
@@ -263,17 +230,6 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
       })
     }
     if (index === 3) {
-      school.forEach(({ fish, fin }, i) => {
-        const a = t * (0.37 + i * 0.055) + i * 2.72
-        fish.position.set(
-          Math.sin(a) * 2.45,
-          Math.cos(i * 1.6) * 1.78 - 0.32 + 0.24 * Math.sin(3 * a),
-          Math.cos(a) * 1.18 - 0.4,
-        )
-        fish.rotation.y = a
-        fish.rotation.z = 0.13 * Math.sin(a * 4)
-        fin.rotation.x = 0.56 * Math.sin(t * 9 + i)
-      })
       bubbles.forEach((o, i) => {
         o.position.set(
           Math.sin(i * 86 + t * 0.19) * 2.57,
@@ -324,7 +280,11 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
     studio,
     dust,
     update,
+    get version() {
+      return games.version
+    },
     dispose() {
+      games.dispose()
       glow.dispose()
     },
   }

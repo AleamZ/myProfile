@@ -126,6 +126,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       s.depth,
       u.village.value.version,
       u.sea.value.version,
+      decor.version,
     ].join()
     if (s.still && old === input) return
     if (!s.still && now - last < (quality === 0 ? 30 : 14)) return
@@ -189,8 +190,8 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     stage.position.set(x, y, 0)
     stage.scale.setScalar(unit)
     // The robot recedes when changing lanes. Each tableau can settle at a different height.
-    const sizes = [1.07, 0.68, 0.58, 0.68, 0.51, 0.57, 0.75, 0.75, 0.75, 0.62, 0.76]
-    const lifts = [0.04, 0.84, 0.64, 0, 1.34, 0.12, 0, 0, 0, 0, -0.12]
+    const sizes = [1.07, 0.68, 0.51, 0.57, 0.51, 0.57, 0.75, 0.75, 0.75, 0.62, 0.76]
+    const lifts = [0.04, 0.84, 1.05, 0, 1.34, 0.12, 0, 0, 0, 0, -0.12]
     const size = unit * blend(sizes[a], sizes[b], f) * (1 - (mobile ? 1 : 0.54) * cross)
     const float = (s.still ? 0 : Math.sin(t * 1.85) * 0.071) * (1 - end)
     root.position.set(x, y + unit * (blend(lifts[a], lifts[b], f) + float), 0)
