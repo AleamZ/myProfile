@@ -172,9 +172,7 @@ export default function Experience() {
       <div className="fallback" />
       <header>
         <a className="brand" href="#home">
-          <svg width="37" height="34" viewBox="0 0 40 34" fill="currentColor">
-            <path d="M0 31 17 3h8L8 31zm13 0 14-23 4 7-10 16zm12 0 8-13 7 13z" />
-          </svg>
+          <img src="/aleamz.png" width="44" height="44" alt="" />
           AleamZ
         </a>
         <nav className={menu ? 'open' : ''}>{nav.map(link)}</nav>

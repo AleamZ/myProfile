@@ -35,6 +35,7 @@ function mount() {
 it('matches 15 chapters, links and keyboard navigation with the V4 comparison', () => {
   mount()
   expect(Array.from(document.querySelectorAll('main > section'), (s) => s.id)).toEqual(chapters)
+  expect(document.querySelector('.brand img')).toHaveAttribute('src', '/aleamz.png')
   expect(chapters).toHaveLength(15)
   expect(document.querySelector('footer [data-explore]')).toHaveAttribute('href', '#workspace')
   expect(document.querySelector('footer a:last-child')).toHaveAttribute('href', '/v4/#home')
