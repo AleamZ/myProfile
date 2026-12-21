@@ -1,3 +1,4 @@
+import AgentWorkflow from './AgentWorkflow'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
@@ -258,15 +259,19 @@ export default function Experience() {
             <h2>{t.sections.skills}</h2>
             <p>{selected || c[6]}</p>
             <div className="skills">
-              {SKILLS.map((g, i) => (
-                <details key={g.id} open={expanded && !i}>
-                  <summary>
-                    {g.title[lang]}
-                    <Plus size={19} />
-                  </summary>
-                  {[...g.items, ...(!i ? ['Three.js', 'Unity', 'GSAP'] : [])].join('   ·   ')}
-                </details>
-              ))}
+              {SKILLS.map((g, i) =>
+                g.id === 'ai-assisted' ? (
+                  <AgentWorkflow key={g.id} />
+                ) : (
+                  <details key={g.id} open={expanded && !i && location.hash !== '#ai-workflow'}>
+                    <summary>
+                      {g.title[lang]}
+                      <Plus size={19} />
+                    </summary>
+                    {[...g.items, ...(!i ? ['Three.js', 'Unity', 'GSAP'] : [])].join('   ·   ')}
+                  </details>
+                ),
+              )}
             </div>
           </div>
           <div className="orbit">

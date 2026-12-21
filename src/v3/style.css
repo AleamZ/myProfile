@@ -640,3 +640,84 @@ details[open] {
     min-height: 32px;
   }
 }
+
+#ai-workflow {
+  scroll-margin-top: max(80px, 13svh);
+}
+.agent-flow {
+  line-height: 1.48;
+  font-size: 14px;
+}
+.agent-flow strong {
+  display: block;
+  margin: 18px 0 10px;
+  color: #f4faf7;
+}
+.agent-flow dl,
+.agent-flow dd {
+  margin: 0;
+}
+.agent-flow dl {
+  border-left: 1px solid #7af8cf66;
+  margin-left: 8px;
+}
+.agent-flow dl > div {
+  position: relative;
+  padding: 0 0 12px 19px;
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 6px;
+}
+.agent-flow dl > div::before {
+  content: '';
+  position: absolute;
+  left: -3.5px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  background: var(--mint);
+  border-radius: 50%;
+}
+.agent-flow dt {
+  color: var(--mint);
+  font-weight: 750;
+}
+.agent-note {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding-top: 9px;
+}
+.agent-note svg {
+  color: var(--mint);
+  margin-top: 3px;
+}
+.agent-note:last-child {
+  border-top: 1px solid #ffffff26;
+  margin-top: 12px;
+  padding-top: 14px;
+}
+@media (max-width: 1100px) {
+  .agent-flow dl > div {
+    display: block;
+  }
+  .agent-flow dt, .agent-flow dd { display: inline; }
+  .agent-flow dt { margin-right: 8px; }
+}
+@media (min-width: 761px) {
+  #skills:has(#ai-workflow[open]) {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+  }
+  #skills:has(#ai-workflow[open]) .orbit {
+    position: sticky;
+    width: 50%;
+    left: auto;
+    margin-left: -2vw;
+    top: calc(50svh - min(34svh, 22.5vw));
+    transform: none;
+  }
+  body:has(#ai-workflow[open]) header {
+    background: linear-gradient(#041015 15%, #041015ea 70%, transparent);
+  }
+}
