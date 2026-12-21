@@ -161,3 +161,28 @@
     translate: 0 100%;
   }
 }
+
+.no-gl #education .edu-orbit {
+  display: none;
+}
+.no-gl #education:after {
+  content: '';
+  position: absolute;
+  left: 74%;
+  top: 50%;
+  width: min(31vw, 50svh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 3px solid #efb865;
+  background: #293882 url('./logos/greenwich.svg') center / 88% no-repeat;
+}
+@media (max-width: 760px) {
+  .no-gl #education:after {
+    top: auto;
+    bottom: 25svh;
+    left: 50%;
+    width: min(58vw, 32svh);
+    transform: translate(-50%, 50%);
+  }
+}

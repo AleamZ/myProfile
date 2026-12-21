@@ -1,3 +1,4 @@
+import { greenwichMedallion } from './greenwich'
 import { graduation } from './graduation'
 import * as T from 'three'
 import { createMascot } from '../studio/mascot'
@@ -99,6 +100,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     })
   })
   const updateCap = graduation(m)
+  const updateBadge = greenwichMedallion(m)
   const axes = colors.map((v) => new T.Color(v))
   const initial = s.still || scrollY > 30
   let last = 0,
@@ -198,9 +200,12 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     // The robot recedes when changing lanes. Each tableau can settle at a different height.
     const sizes = [1.07, 0.68, 0.51, 0.57, 0.51, 0.57, 0.75, 0.75, 0.75, 0.62, 0, 0.76]
     const lifts = [0.04, 0.84, 1.05, 0, 1.34, 0.12, 0, 0, 0, 0, 0, -0.12]
-    const size = unit * blend(sizes[a], sizes[b], f) * (1 - (mobile ? 1 : 0.54) * cross)
+    const size =
+      unit *
+      blend(blend(sizes[a], sizes[b], f), 0.43, s.education) *
+      (1 - (mobile ? 1 : 0.54) * cross)
     const float = (s.still ? 0 : Math.sin(t * 1.85) * 0.071) * (1 - end)
-    root.position.set(x, y + unit * (blend(lifts[a], lifts[b], f) + float), 0)
+    root.position.set(x, y + unit * (blend(lifts[a], lifts[b], f) + float + 1.28 * s.education), 0)
     root.visible = size > 0.001
     root.scale.setScalar(Math.max(0.001, size))
     turn = blend(turn, -side * 0.34 + yaw * 0.68, k)
@@ -225,6 +230,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     eyes.scale.y =
       boot * (s.still ? 1 : 1 - 0.96 * Math.pow(Math.max(0, Math.cos(1.81 * t + 2)), 145))
     updateCap(s.education, t)
+    updateBadge(s.education, t, x, y, unit, yaw, pitch)
     aerial.rotation.z = -0.32 + 0.07 * Math.sin(2.7 * t)
     const hello = t - at,
       gesture = hello < 0 ? 0 : Math.sin(Math.PI * ease(hello / 1.83))
