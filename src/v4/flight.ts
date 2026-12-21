@@ -1,4 +1,4 @@
-import { clamp, ease } from '../v3/journey'
+import { clamp } from '../v3/journey'
 
 export type Anchor = { x: number; y: number; size: number }
 export const sides = [1, -1, 1, -1, 1, -1, 1, -1, 1, 1, -1, 1, 1, -1]
@@ -21,16 +21,17 @@ function bezier(a: number, b: number, c: number, d: number, t: number) {
 }
 // Scroll is the path parameter. Reversing direction retraces the same spatial curve.
 export function fly(a: Anchor, b: Anchor, f: number, leg: number, unit: number) {
-  const t = ease((f - 0.055) / 0.91),
+  // chapter() already eases scroll. A second ease compresses most travel into mid-flight.
+  const t = clamp(f),
     arch = 4 * t * (1 - t)
   const delta = b.x - a.x,
     sign = Math.sign(delta) || 1
   const bow = Math.abs(delta) < unit * 1.5 ? -0.98 * unit : 0
   const lift = unit * (leg === 1 ? 2.15 : leg === 2 ? 1.55 : 1.18)
   return {
-    x: bezier(a.x, a.x - 0.1 * delta + bow, b.x + 0.055 * delta + bow, b.x, t),
+    x: bezier(a.x, a.x + 0.025 * delta + bow, b.x - 0.025 * delta + bow, b.x, t),
     y: bezier(a.y, a.y + lift, b.y + (leg === 2 ? -0.96 * unit : lift), b.y, t),
-    z: bezier(0, 1.3 * unit, 2.35 * unit, 0, t),
+    z: bezier(0, 1.15 * unit, 1.95 * unit, 0, t),
     size: a.size + (b.size - a.size) * t,
     lean: sign * arch,
     anticipate: sign * Math.sin(Math.PI * f),

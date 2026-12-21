@@ -1,3 +1,4 @@
+import { chapter } from '../v3/journey'
 import { expect, it } from 'vitest'
 import { anchor, fly, idlePose, settle, sides } from './flight'
 
@@ -30,4 +31,21 @@ it('settles after a landing and staggers the idle gestures', () => {
   expect(idlePose(5).look).toBeCloseTo(1)
   expect(idlePose(11.5).hand).toBeCloseTo(1)
   expect(idlePose(18.5).yawn).toBeCloseTo(1)
+})
+
+it('spreads the crossing over the scroll window without a mid-flight speed spike', () => {
+  const a = anchor(0, 14, 1, false, 0)
+  const b = anchor(1, 14, 1, false, 0)
+  const positions = Array.from({ length: 101 }, (_, i) => {
+    const f = chapter(160 + 6.8 * i, 1000, [0, 1000])
+    return (fly(a, b, f, 0, 1).x - a.x) / (b.x - a.x)
+  })
+  expect(positions[25]).toBeGreaterThan(0.06)
+  expect(positions[50]).toBeCloseTo(0.5)
+  expect(positions[75]).toBeLessThan(0.94)
+  for (let i = 1; i < positions.length; i++) {
+    const travel = positions[i] - positions[i - 1]
+    expect(travel).toBeGreaterThanOrEqual(0)
+    expect(travel).toBeLessThan(0.023)
+  }
 })
