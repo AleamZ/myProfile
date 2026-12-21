@@ -357,7 +357,10 @@ p {
   opacity: calc(1 - var(--depart, 0));
 }
 @media (min-width: 761px) {
-  #top:not(.still) .section {
+  #top:not(.still) :is(#work, #skills) {
+    padding-left: min(30vw, 480px);
+  }
+  #top:not(.still) :is(#experience, footer .section) {
     padding-right: min(30vw, 480px);
   }
   #top:not(.still) .gallery {
@@ -405,9 +408,14 @@ p {
     background: #f7f9fe;
     border-bottom: 1px solid var(--line);
     opacity: var(--rail, 0);
-    padding-left: 6vw;
+    padding-inline: 6vw;
+  }
+  .chapter-rail:is([data-chapter='work'], [data-chapter='skills']) {
+    justify-content: flex-end;
+    text-align: right;
   }
   .chapter-rail span {
+    opacity: var(--label, 1);
     display: none;
     font-size: 20px;
     font-weight: 800;

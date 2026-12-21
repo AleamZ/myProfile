@@ -29,8 +29,23 @@ it('updates the transition after expanding a job', () => {
   expect(sampleJourney(3700, 800, [900, 2600, 4400, 5500], 5230).index).toBe(2)
 })
 
-it('begins desktop flight on the first scroll while allowing the mobile hero to enter', () => {
-  expect(sampleJourney(100, 800, tops, 4530, true).values[0]).toBeGreaterThan(0)
-  expect(sample(100).values[0]).toBe(0)
-  expect(sampleJourney(804, 800, tops, 4530, true).values[0]).toBe(1)
+it('alternates the robot across the four chapters on both layouts', () => {
+  for (const desktop of [true, false]) {
+    const positions = [0, 900, 2600, 3700, 4530].map(y => sampleJourney(y, 800, tops, 4530, desktop))
+    expect(positions.map(p => p.left)).toEqual([0, 1, 0, 1, 0])
+    expect(positions.every(p => p.crossing === 0)).toBe(true)
+  }
+})
+
+it('crosses at the section boundary and stays within the two columns', () => {
+  for (const top of tops.slice(0, 3)) {
+    const middle = sampleJourney(top - 800 * 0.51, 800, tops, 4530, true)
+    expect(middle.left).toBeCloseTo(0.5)
+    expect(middle.crossing).toBe(1)
+  }
+  for (let y = 0; y <= 4530; y += 10) {
+    const { left } = sampleJourney(y, 800, tops, 4530, true)
+    expect(left).toBeGreaterThanOrEqual(0)
+    expect(left).toBeLessThanOrEqual(1)
+  }
 })

@@ -312,7 +312,7 @@ export function mountRobot(canvas: HTMLCanvasElement, pose: Pose, failed: () => 
       skills = third - lastStep,
       contact = lastStep
     const phase = pose.local * Math.PI
-    const bank = Math.sin(dock * Math.PI)
+    const bank = Math.sin((dock + second + third + lastStep) * Math.PI)
     const weights = [work, history, skills, contact].map(weight =>
       T.MathUtils.smoothstep(weight, 0.45, 1),
     )
@@ -321,9 +321,9 @@ export function mountRobot(canvas: HTMLCanvasElement, pose: Pose, failed: () => 
       prop.scale.setScalar(Math.max(0.001, weights[i]))
     })
     laptop.scale.multiplyScalar(0.88)
-    laptop.rotation.y = -0.46 + 0.045 * Math.cos(t)
+    laptop.rotation.y = 0.46 + 0.045 * Math.cos(t)
     laptop.rotation.z = 0.04 * Math.sin(t * 1.6)
-    laptop.position.set(-0.26, -1.14 - 0.48 * (1 - weights[0]) + 0.04 * Math.sin(t * 1.8), 1.1)
+    laptop.position.set(0.26, -1.14 - 0.48 * (1 - weights[0]) + 0.04 * Math.sin(t * 1.8), 1.1)
     lid.rotation.x = 1.48 - (1.69 + 0.11 * Math.sin(phase)) * work
     clock.rotation.y = -0.32 + 0.22 * Math.sin(phase)
     clock.rotation.x = 0.13
@@ -363,16 +363,16 @@ export function mountRobot(canvas: HTMLCanvasElement, pose: Pose, failed: () => 
       arms[i].position.x = side * (0.76 + 0.62 * split)
       legs[i].position.y = -1.24 - 0.39 * split
     }
-    root.position.x = 0.13 * work
+    root.position.x = -0.13 * work
     root.position.y = Math.sin(t * 1.8) * 0.056 + 0.34 * work + 0.08 * history + 0.05 * skills
     root.rotation.y +=
       (-0.37 -
         0.25 * split +
         pose.yaw * 0.86 +
-        0.31 * bank -
-        0.11 * work +
+        0.31 * bank +
+        0.85 * work +
         0.2 * history +
-        0.29 * skills +
+        0.66 * skills +
         0.17 * contact -
         root.rotation.y) *
       k
