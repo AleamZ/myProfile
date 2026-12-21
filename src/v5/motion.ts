@@ -1,3 +1,4 @@
+import { exploreScroll } from './explore'
 import { flightChapter, passage } from './passage'
 import Lenis from 'lenis'
 import gsap from 'gsap'
@@ -284,8 +285,13 @@ export function motion(
         const dest = document.getElementById(a.hash.slice(1))
         if (dest) {
           e.preventDefault()
+          const explore = a.hasAttribute('data-explore')
+          if (explore && lenis.isScrolling === 'smooth' && lenis.userData.exploring) return
           history.replaceState(null, '', a.hash)
-          lenis.scrollTo(dest, { force: true })
+          const options = explore
+            ? exploreScroll(dest.getBoundingClientRect().top, innerHeight)
+            : {}
+          lenis.scrollTo(dest, { force: true, ...options })
         }
       } else if (a.protocol === 'mailto:') {
         e.preventDefault()

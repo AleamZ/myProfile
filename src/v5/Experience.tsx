@@ -448,7 +448,10 @@ export default function Experience() {
         <Atlas paused={paused || busy} visible={active >= 13} />
       </main>
       <footer>
-        <a href={'#' + (chapters[active + 1] ?? 'home')}>
+        <a
+          data-explore={active < chapters.length - 1 ? '' : undefined}
+          href={'#' + (chapters[active + 1] ?? 'home')}
+        >
           {active === 14 ? <ArrowUp /> : <ArrowDown />}
           {active === 14 ? t.footer.backToTop : c[1]}
         </a>
