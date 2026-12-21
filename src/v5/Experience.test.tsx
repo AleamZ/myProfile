@@ -32,16 +32,16 @@ function mount() {
     </LanguageProvider>,
   )
 }
-it('matches 15 chapters, links and keyboard navigation with the V4 comparison', () => {
+it('matches 17 chapters, links and keyboard navigation with the V4 comparison', () => {
   mount()
   expect(Array.from(document.querySelectorAll('main > section'), (s) => s.id)).toEqual(chapters)
   expect(document.querySelector('.brand img')).toHaveAttribute('src', '/aleamz.png')
-  expect(chapters).toHaveLength(15)
+  expect(chapters).toHaveLength(17)
   expect(document.querySelector('footer [data-explore]')).toHaveAttribute('href', '#workspace')
   expect(document.querySelector('footer a:last-child')).toHaveAttribute('href', '/v4/#home')
   expect(document.querySelector('#home a[download]')).toHaveAttribute('href', cv)
   fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
-  expect(document.querySelectorAll('.jump-list a')).toHaveLength(15)
+  expect(document.querySelectorAll('.jump-list a')).toHaveLength(17)
   fireEvent.change(document.querySelector('.jump-list select')!, { target: { value: '0' } })
   expect(window.localStorage.getItem('universe-quality')).toBe('0')
   fireEvent.keyDown(window, { key: 'Escape' })
@@ -74,7 +74,42 @@ it.each(works)('opens $id directly and returns from a study', (p) => {
   const scope = within(screen.getByRole('dialog', { name: p.name }))
   expect(scope.getAllByRole('listitem')).toHaveLength(4)
   expect(scope.getByText('Outcome')).toBeInTheDocument()
-  expect(scope.getByText(/Explore product|Live demo/)).toHaveAttribute('href', p.href)
+  expect(scope.getByText(/Explore product|Visit website|Live demo/)).toHaveAttribute('href', p.href)
   fireEvent.click(scope.getByLabelText('Close'))
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it.each([
+  ['guilink', 'https://guilink.vn'],
+  ['sales-management', 'https://sales-management-henna.vercel.app'],
+])('links directly to %s from both project and case study', (id, url) => {
+  history.replaceState(null, '', '#case/' + id)
+  mount()
+  const links = [
+    within(document.getElementById(id)!).getByRole('link', { name: /Visit website/ }),
+    within(screen.getByRole('dialog')).getByRole('link', { name: /Visit website/ }),
+  ]
+  for (const link of links) {
+    expect(link).toHaveAttribute('href', url)
+    expect(link).toHaveAttribute('target', '_blank')
+  }
+})
+
+it.each([
+  ['vi', 'Toàn bộ frontend khách hàng', 'Toàn bộ logic automation', 'Tôi không phụ trách backend'],
+  [
+    'en',
+    'Customer frontend',
+    'Automation · Full ownership',
+    'Backend development was outside my scope',
+  ],
+  ['ko', '고객용 프런트엔드 전체', '자동화 로직 전체', '백엔드는 담당하지 않았습니다'],
+])('describes the GUILINK scope in %s', (lang, client, automation, backend) => {
+  window.localStorage.setItem('pp-lang', lang)
+  history.replaceState(null, '', '#case/guilink')
+  mount()
+  const dialog = screen.getByRole('dialog', { name: 'GUILINK' })
+  for (const phrase of [client, 'CRM', automation, backend])
+    expect(dialog).toHaveTextContent(phrase)
+  expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(3)
 })

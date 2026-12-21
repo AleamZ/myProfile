@@ -86,6 +86,30 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
   rim.intensity = 5
 
   const workspace = desk(m)
+  const chart = m.group(scene)
+  chart.name = 'Sales chart'
+  const mint = new T.MeshStandardMaterial({
+    color: '#4bffcd',
+    emissive: '#108469',
+    metalness: 0.23,
+    roughness: 0.25,
+  })
+  const blue = new T.MeshStandardMaterial({ color: '#539aff', emissive: '#143c90', roughness: 0.3 })
+  m.box(chart, m.rubber, 3.32, 0.15, 1.05, 0.065, 0, 0, 0)
+  m.box(chart, mint, 3.04, 0.028, 0.02, 0.008, 0, 0, 0.53)
+  const bars = [0.5, 0.98, 0.72, 1.38, 1.12, 1.82].map((height, i) => {
+    const bar = m.group(chart, (i - 2.5) * 0.5, 0.075, 0)
+    m.box(bar, i === 5 || i === 3 ? mint : blue, 0.36, height, 0.54, 0.055, 0, height / 2, 0)
+    return bar
+  })
+  const parcel = m.group(scene)
+  const kraft = new T.MeshStandardMaterial({ color: '#ffb34d', roughness: 0.76 })
+  const tape = new T.MeshStandardMaterial({ color: '#f14529' })
+  m.box(parcel, kraft, 2.45, 1.55, 1.82, 0.08, 0, 0, 0)
+  m.box(parcel, tape, 0.38, 1.57, 1.84, 0.024, -0.22, 0, 0)
+  m.box(parcel, m.shell, 0.8, 0.44, 0.02, 0.01, 0.56, 0.24, 0.92)
+  for (let n = 0; n < 10; n++)
+    m.box(parcel, m.rubber, n % 3 ? 0.022 : 0.052, 0.23, 0.01, 0.002, 0.27 + n * 0.063, 0.24, 0.94)
   let preference = -2,
     greeted = false
   const satellites = s.tiles.map((button) => ({
@@ -152,6 +176,8 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     sky.prepare(s.step)
     const input = [
       s.workspace,
+      s.guilink,
+      s.sales,
       s.rgb,
       s.still,
       s.quality,
@@ -285,6 +311,21 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     }
     const route = fly(dock(leg), dock(leg + 1), fraction, leg, unit)
 
+    const cargo = ease(s.guilink)
+    const sales = ease(s.sales)
+    const showcase = Math.min(1, cargo + sales)
+    const cargoX = mobile ? 0 : width * 0.24
+    chart.visible = sales > 0.001
+    chart.position.set(-cargoX, y - 2.05 * unit, 0)
+    chart.scale.setScalar(unit * sales)
+    chart.rotation.set(0.18, 0.24 + 0.12 * Math.sin(t * 0.7), 0)
+    bars.forEach((bar, n) => {
+      bar.scale.y = s.still ? 1 : 0.92 + 0.08 * Math.sin(t * 1.6 + n)
+    })
+    parcel.visible = cargo > 0.001
+    parcel.scale.setScalar(unit * cargo)
+    parcel.position.set(cargoX, y - 1.23 * unit, 0)
+    parcel.rotation.set(0.26, 0.45 + t * 0.19, 0.045)
     const deskMix = s.workspace
     workspace.update(t, deskMix, x, y, unit, s.rgb, s.still, yaw)
     route.x = blend(route.x, x + 1.69 * unit, deskMix)
@@ -294,6 +335,9 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       1.32 * unit * skill
     route.size = blend(blend(route.size, 0.399 * unit, deskMix), 0.215 * unit, skill)
     route.z = blend(route.z, 0.72 * unit, deskMix)
+    route.x = route.x * (1 - showcase) + cargoX * (cargo - sales)
+    route.y = blend(route.y, y + 0.76 * unit, showcase)
+    route.size = blend(route.size, 0.56 * unit, showcase)
     // The robot responds first. The chase camera catches up more slowly.
     const control = s.piloting && !s.still && dive > 0
     const response = 1 - Math.exp(-dt * 10)
@@ -328,8 +372,10 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     )
     camera.rotateZ(-bank * 0.033 + arc * 0.13 - followX * dive * 0.16)
     stage.position.set(x, y, -6 * dive)
-    stage.scale.setScalar(unit * (1 - deskMix) * (1 - s.education * 0.98) * (1 - space))
-    stage.visible = deskMix < 0.998 && s.education < 0.995 && space < 0.998
+    stage.scale.setScalar(
+      unit * (1 - showcase) * (1 - deskMix) * (1 - s.education * 0.98) * (1 - space),
+    )
+    stage.visible = showcase < 0.998 && deskMix < 0.998 && s.education < 0.995 && space < 0.998
     const floating = s.still ? 0 : Math.sin(t * 1.85) * (0.062 + 0.048 * dive)
     root.position.set(route.x, route.y + unit * (floating * (1 - deskMix) - 0.35 * bounce), route.z)
     root.scale.setScalar(route.size)

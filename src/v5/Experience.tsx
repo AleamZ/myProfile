@@ -17,8 +17,7 @@ import {
 } from 'lucide-react'
 import { useLang } from '../i18n/LanguageProvider'
 import { LANGS } from '../i18n/lang'
-import { PROJECTS } from '../data/projects'
-import { chapters, works, mail, cv, words } from './catalog'
+import { isWebsite, chapters, works, mail, cv, words } from './catalog'
 import { Workspace, Console } from './Workspace'
 import Skills from './Skills'
 import Study from './Study'
@@ -141,13 +140,13 @@ export default function Experience() {
       ? ''
       : active === 1
         ? 'workspace'
-        : active <= 6
+        : active <= works.length + 1
           ? 'work'
-          : active <= 9
+          : active < chapters.indexOf('education')
             ? 'experience'
-            : active === 10
+            : chapters[active] === 'education'
               ? 'education'
-              : active <= 12
+              : active < chapters.indexOf('contact')
                 ? 'skills'
                 : 'contact'
   const link = (k: (typeof nav)[number]) => (
@@ -324,7 +323,7 @@ export default function Experience() {
             {i === 0 && <span className="anchor" id="work" />}
             <div className="copy">
               <div className="kicker">
-                {t.sections.work} <i /> 0{i + 1} / 05
+                {t.sections.work} <i /> 0{i + 1} / 0{works.length}
               </div>
               <h2>{p.name}</h2>
               <p>{p.blurb[lang]}</p>
@@ -337,24 +336,21 @@ export default function Experience() {
                 <a className="cta" href={'#case/' + p.id}>
                   Case study <ArrowUpRight />
                 </a>
-                <a className="launch" href={p.href}>
-                  {i < 3 ? c[0] : t.modal.live}
+                <a
+                  className="launch"
+                  href={p.href}
+                  target={isWebsite(p.id) ? '_blank' : undefined}
+                  rel={isWebsite(p.id) ? 'noopener noreferrer' : undefined}
+                >
+                  {isWebsite(p.id)
+                    ? tr('Truy cập website', 'Visit website', '웹사이트 방문')
+                    : i < 3
+                      ? c[0]
+                      : t.modal.live}
                   <ArrowUpRight />
                 </a>
                 {p.repoUrl && <a href={p.repoUrl}>GitHub ↗</a>}
               </div>
-              {i === 4 && (
-                <div className="more">
-                  {c[2]}
-                  {PROJECTS.filter((p) => ['sales-management', 'streamcargo'].includes(p.id)).map(
-                    (p) => (
-                      <a key={p.id} href={p.demoUrl}>
-                        {p.name} ↗
-                      </a>
-                    ),
-                  )}
-                </div>
-              )}
             </div>
           </section>
         ))}
@@ -374,7 +370,7 @@ export default function Experience() {
                 {EXPERIENCE.map((entry, n) => (
                   <a
                     key={entry.id}
-                    href={'#' + chapters[n + 7]}
+                    href={'#' + chapters[n + works.length + 2]}
                     aria-current={n === i ? 'step' : undefined}
                   >
                     {entry.period[lang].slice(0, 7)}
@@ -443,23 +439,29 @@ export default function Experience() {
             </div>
           </div>
         </section>
-        <Atlas paused={paused || busy} visible={active >= 13} />
+        <Atlas paused={paused || busy} visible={active >= chapters.indexOf('contact')} />
       </main>
       <footer>
         <a
           data-explore={active < chapters.length - 1 ? '' : undefined}
           href={'#' + (chapters[active + 1] ?? 'home')}
         >
-          {active === 14 ? <ArrowUp /> : <ArrowDown />}
-          {active === 14 ? t.footer.backToTop : c[1]}
+          {active === chapters.length - 1 ? <ArrowUp /> : <ArrowDown />}
+          {active === chapters.length - 1 ? t.footer.backToTop : c[1]}
         </a>
         <div className="meter">
           <i />
         </div>
         <button onClick={() => showPicker((v) => !v)}>
-          {String(active + 1).padStart(2, '0')} / 15
+          {String(active + 1).padStart(2, '0')} / {chapters.length}
         </button>
-        <a href={'/v4/#' + (active === 1 ? 'home' : chapters[active])} title={c[9]}>
+        <a
+          href={
+            '/v4/#' +
+            (active === 1 ? 'home' : isWebsite(chapters[active]) ? 'work' : chapters[active])
+          }
+          title={c[9]}
+        >
           V4 ↗
         </a>
       </footer>

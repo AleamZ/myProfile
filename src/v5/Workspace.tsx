@@ -124,7 +124,9 @@ export function Console({ close }: { close: () => void }) {
       case 'skills':
         return link('skills', 'React · TypeScript · Three.js · Unity')
       case 'experience':
-        return EXPERIENCE.map((j, i) => link(chapters[7 + i], j.company + ' / ' + j.period[lang]))
+        return EXPERIENCE.map((j, i) =>
+          link(chapters[works.length + 2 + i], j.company + ' / ' + j.period[lang]),
+        )
       case 'contact':
         return <a href={'mailto:' + mail}>{mail}</a>
       case 'download-cv':

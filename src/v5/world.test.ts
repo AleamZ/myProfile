@@ -68,6 +68,8 @@ it.each([
     const panel = document.createElement('div')
     panel.getBoundingClientRect = () => new DOMRect(20, 100, Math.min(500, width - 40), 360)
     const signal: Signal = {
+      sales: 0,
+      guilink: 0,
       workspace: 0,
       quality: -1,
       rgb: 0,
@@ -105,6 +107,7 @@ it.each([
       const p = 13 - Math.abs(130 - j) / 10
       const scene = sceneProgress(p)
       Object.assign(signal, {
+        sales: j === 50 ? 1 : 0,
         workspace: j === 0 ? 1 : 0,
         progress: p,
         step: scene.step,
@@ -114,6 +117,7 @@ it.each([
       next((now += 50))
       const [stage, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
       const robot = stage.children.find((child) => child instanceof T.Group)!
+      if (j === 50) expect(stage.getObjectByName('Sales chart')?.visible).toBe(true)
       const tunnel = stage.getObjectByName('Quantum passage')!
       if ([6.4, 6.5, 6.6, 7.4, 7.5, 7.6].some((v) => Math.abs(v - p) < 0.001)) {
         const material = (tunnel as T.Mesh<T.PlaneGeometry, T.ShaderMaterial>).material

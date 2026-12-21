@@ -14,6 +14,8 @@ export type Settings = {
   busy: boolean
 }
 export type Signal = {
+  sales: number
+  guilink: number
   workspace: number
   quality: number
   rgb: number
@@ -59,6 +61,8 @@ export function motion(
   const cursor = qs('.cursor'),
     wipe = qs('.wipe')
   const signal: Signal = {
+    sales: 0,
+    guilink: 0,
     workspace: 0,
     quality: settings.current.quality,
     rgb: 0,
@@ -386,7 +390,12 @@ export function motion(
       y = scrollY
     previousY = y
     const raw = flightChapter(y, h, tops, ends)
-    const progress = Math.max(0, raw - 1)
+    // GenFlow, GuiLink and Sales share one flight anchor to preserve the career tunnel timeline.
+    const cargoShift = clamp(raw - 6)
+    const salesShift = clamp(raw - 7)
+    const progress = Math.max(0, raw - 1 - cargoShift - salesShift)
+    signal.sales = still ? Number(Math.round(raw) === 8) : clamp(1 - Math.abs(raw - 8))
+    signal.guilink = still ? Number(Math.round(raw) === 7) : clamp(1 - Math.abs(raw - 7))
     signal.workspace = still ? Number(Math.round(raw) === 1) : clamp(1 - Math.abs(raw - 1))
     const scene = sceneProgress(progress)
     signal.step = scene.step
@@ -396,9 +405,11 @@ export function motion(
     signal.bases = ends.map((end, n) => {
       if (width > 760) return n === 0 ? -0.12 : 0
 
-      return Math.max(-3.4, Math.min(2.9, 8 * (0.5 - (end - y) / h + (n === 11 ? 0.24 : 0.25))))
+      return Math.max(-3.4, Math.min(2.9, 8 * (0.5 - (end - y) / h + (n === 13 ? 0.24 : 0.25))))
     })
     const homeY = signal.bases.shift()!
+    const [cargoY, salesY] = signal.bases.splice(6, 2)
+    signal.bases[5] += (cargoY - signal.bases[5]) * cargoShift + (salesY - cargoY) * salesShift
     if (raw < 1) signal.bases[0] = homeY + (signal.bases[0] - homeY) * raw
     if (still) signal.step = Math.round(signal.step)
     const dive = root.classList.contains('no-gl') ? 0 : passage(signal.step)
@@ -413,7 +424,7 @@ export function motion(
     const current = sections[i]
     const next = tops[i + 1] ?? document.body.scrollHeight
     signal.depth = clamp((y + h / 2 - tops[i]) / (next - tops[i]))
-    signal.offset = width <= 760 ? (next - y) / h - (i === 11 ? 0.24 : 0.25) : 0.5
+    signal.offset = width <= 760 ? (next - y) / h - (i === 13 ? 0.24 : 0.25) : 0.5
     signal.zoom = !!current.querySelector('.details[aria-expanded=true]')
     if (last !== i) {
       active(i)
