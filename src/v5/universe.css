@@ -459,3 +459,89 @@ dialog::backdrop {
 html:not(.no-gl) [data-version='5']:not(.still) .career + .career {
   margin-top: 140svh;
 }
+
+.flight-game {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 2px 5px #001216;
+}
+.flight-game[hidden],
+.no-gl .flight-game,
+.still .flight-game,
+[data-dialog='true'] .flight-game {
+  display: none;
+}
+.flight-score,
+.flight-status {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96vw;
+  border-radius: 32px;
+  background: #031320d9;
+  border: 1px solid #97ebff42;
+  padding: 10px 20px;
+  font-size: clamp(11px, 1vw, 15px);
+  font-weight: 650;
+}
+.flight-score {
+  top: 13svh;
+  display: flex;
+  gap: clamp(10px, 2vw, 36px);
+  color: #c5e5f6;
+}
+.flight-score b {
+  color: #96ffe5;
+  font: 700 1.32em monospace;
+  margin-left: 4px;
+}
+.flight-status {
+  bottom: 12svh;
+}
+.flight-hit,
+.flight-safe,
+.flight-pad,
+.flight-game:is([data-result='hit'], [data-result='safe']) .flight-help {
+  display: none;
+}
+[data-result='hit'] .flight-hit {
+  display: inline;
+  color: #ff9b81;
+}
+[data-result='safe'] .flight-safe {
+  display: inline;
+  color: #8dffda;
+}
+@media (pointer: coarse) {
+  .flight-pad {
+    pointer-events: auto;
+    touch-action: none;
+    display: block;
+    position: absolute;
+    right: 6vw;
+    bottom: 16svh;
+    width: min(28vw, 120px);
+    aspect-ratio: 1;
+    border: 1px solid #9bfbe49c;
+    border-radius: 50%;
+    background: #0614249c;
+  }
+  .flight-pad i {
+    position: absolute;
+    left: calc(50% + var(--dx, 0%));
+    top: calc(50% + var(--dy, 0%));
+    translate: -50% -50%;
+    width: 29%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #96ffe5;
+    box-shadow: 0 0 15px #5ae3ff;
+  }
+  .flight-status {
+    bottom: 8svh;
+  }
+}

@@ -216,6 +216,36 @@ export function motion(
     signal.x = signal.y = 0
     cursor.style.opacity = '0'
   }
+
+  const pad = qs('.flight-pad')
+  const steer = (e: PointerEvent) => {
+    if (!pad.hasPointerCapture(e.pointerId)) return
+    const r = pad.getBoundingClientRect()
+    signal.piloting = true
+    signal.x = clamp((e.clientX - r.left) / r.width) - 0.5
+    signal.y = clamp((e.clientY - r.top) / r.height) - 0.5
+    pad.style.setProperty('--dx', signal.x * 75 + '%')
+    pad.style.setProperty('--dy', signal.y * 75 + '%')
+    e.stopPropagation()
+  }
+  pad.addEventListener(
+    'pointerdown',
+    (e) => {
+      pad.setPointerCapture(e.pointerId)
+      steer(e)
+    },
+    opt,
+  )
+  pad.addEventListener('pointermove', steer, opt)
+  pad.addEventListener(
+    'lostpointercapture',
+    () => {
+      pad.style.removeProperty('--dx')
+      pad.style.removeProperty('--dy')
+      releasePilot()
+    },
+    opt,
+  )
   document.addEventListener('pointerleave', releasePilot, opt)
   window.addEventListener('blur', releasePilot, opt)
   window.addEventListener('pointercancel', releasePilot, opt)

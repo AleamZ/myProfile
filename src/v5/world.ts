@@ -1,3 +1,4 @@
+import { dodgeGame } from './dodge'
 import { passage } from './passage'
 import { buildLogo } from './logos'
 import { desk } from './desk'
@@ -104,6 +105,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       delay: (n % 8) * 0.058,
     })
   })
+  const dodge = dodgeGame(scene)
   const fx = effects(m, low)
   let previousProgress = s.progress,
     speed = 0,
@@ -330,6 +332,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const floating = s.still ? 0 : Math.sin(t * 1.85) * (0.062 + 0.048 * dive)
     root.position.set(route.x, route.y + unit * (floating * (1 - deskMix) - 0.35 * bounce), route.z)
     root.scale.setScalar(route.size)
+    dodge(dt, s.still ? 0 : dive, step, root, unit, horizontal, arc)
     const anticipation = route.anticipate * direction
     turn = blend(turn, (-side * 0.31 + yaw * 0.48) * (1 - space) + ai * 0.68 + bank * 0.77, k)
     root.rotation.set(

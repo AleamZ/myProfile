@@ -462,6 +462,35 @@ export default function Experience() {
           V4 ↗
         </a>
       </footer>
+      <aside className="flight-game" hidden>
+        <div className="flight-score">
+          <span>
+            {tr('Điểm', 'Score', '점수')} <b data-score="">00</b>
+          </span>
+          <span>
+            Combo <b data-streak="">00</b>
+          </span>
+          <span>
+            {tr('Kỷ lục', 'Best', '최고')} <b data-record="">00</b>
+          </span>
+        </div>
+        <div className="flight-status">
+          <span className="flight-help">
+            {tr(
+              'Né vòng đỏ · Cuộn để tiếp tục',
+              'Dodge red rings · Scroll to continue',
+              '빨간 고리를 피하세요 · 스크롤하여 계속',
+            )}
+          </span>
+          <strong className="flight-hit">
+            {tr('Va chạm · Mất combo', 'Hit · Combo lost', '충돌 · 콤보 종료')}
+          </strong>
+          <strong className="flight-safe">{tr('Né thành công', 'Dodged', '회피 성공')}</strong>
+        </div>
+        <div className="flight-pad" aria-hidden="true">
+          <i />
+        </div>
+      </aside>
       <div className="cursor" />
       <div className="wipe" />
     </div>
