@@ -1,3 +1,4 @@
+import { chestEmblem } from './emblem'
 import { dodgeGame } from './dodge'
 import { passage } from './passage'
 import { buildLogo } from './logos'
@@ -28,7 +29,7 @@ const colors = [
   '#67f7db',
 ]
 export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) {
-  const m = createMascot(canvas, colors[0])
+  const m = createMascot(canvas, colors[0], chestEmblem())
   const {
     scene,
     root,

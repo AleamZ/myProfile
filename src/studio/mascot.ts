@@ -2,7 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
-export function createMascot(canvas: HTMLCanvasElement, color: string) {
+export function createMascot(canvas: HTMLCanvasElement, color: string, emblem?: T.Mesh) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 750 ? 1.5 : 1.8))
   renderer.toneMapping = T.ACESFilmicToneMapping
@@ -137,10 +137,18 @@ export function createMascot(canvas: HTMLCanvasElement, color: string) {
   disk(root, paint, 0.49, 0.08, 0, -0.14, 0)
   box(root, rubber, 1.54, 1.13, 0.62, 0.23, 0, -0.65, -0.49)
   box(root, shell, 1.47, 1.19, 1.16, 0.43, 0, -0.74, 0)
-  disk(root, rubber, 0.25, 0.055, 0, -0.68, 0.575, 'z')
-  disk(root, paint, 0.204, 0.06, 0, -0.68, 0.584, 'z')
-  for (const s of [-1, 1])
-    box(root, shine, 0.057, 0.19, 0.025, 0.012, s * 0.054, -0.68, 0.617).rotation.z = -0.41
+  if (emblem) {
+    disk(root, rubber, 0.303, 0.055, 0, -0.68, 0.575, 'z')
+    disk(root, paint, 0.282, 0.04, 0, -0.68, 0.592, 'z')
+    disk(root, visor, 0.255, 0.032, 0, -0.68, 0.603, 'z')
+    emblem.position.set(0, -0.68, 0.635)
+    root.add(emblem)
+  } else {
+    disk(root, rubber, 0.25, 0.055, 0, -0.68, 0.575, 'z')
+    disk(root, paint, 0.204, 0.06, 0, -0.68, 0.584, 'z')
+    for (const s of [-1, 1])
+      box(root, shine, 0.057, 0.19, 0.025, 0.012, s * 0.054, -0.68, 0.617).rotation.z = -0.41
+  }
   for (let i = -1; i <= 1; i++) box(root, edge, 0.06, 0.045, 0.027, 0.012, i * 0.095, -1.025, 0.553)
   const arms: T.Group[] = [],
     legs: T.Group[] = []

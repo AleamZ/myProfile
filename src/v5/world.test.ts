@@ -125,6 +125,21 @@ it.each([
       }
       if (p === 6 || p === 7 || p === 8) expect(robot.position.z).toBeCloseTo(0)
       if (p <= 5 || p >= 9) expect(tunnel.visible).toBe(false)
+      if (j === 260) {
+        const badge = robot.getObjectByName('AleamZ chest emblem') as T.Mesh
+        expect(badge.geometry.type).toBe('ExtrudeGeometry')
+        expect(badge.scale.x).toBeCloseTo(1)
+        badge.geometry.computeBoundingBox()
+        const bounds = badge.geometry.boundingBox!
+        expect(badge.position.z + bounds.min.z).toBeGreaterThan(0.619)
+        expect(bounds.max.z - bounds.min.z).toBeGreaterThan(0.02)
+        const vertices = badge.geometry.attributes.position
+        let radius = 0
+        for (let n = 0; n < vertices.count; n++)
+          radius = Math.max(radius, Math.hypot(vertices.getX(n), vertices.getY(n)))
+        expect(radius).toBeLessThan(0.255)
+        expect(radius).toBeGreaterThan(0.22)
+      }
       if (p === 10) {
         for (const tech of planets) {
           const logo = stage.getObjectByName(tech.name) as T.Mesh
