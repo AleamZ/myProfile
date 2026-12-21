@@ -1,4 +1,5 @@
 import type { Localized } from '../i18n/lang'
+import { SMEW } from './smew'
 
 // ── Work experience (from CV) ──────────────────────────────────
 export interface ExperienceProject {
@@ -58,6 +59,7 @@ export const EXPERIENCE: Experience[] = [
         role: { en: 'Frontend Developer · Remote', vi: 'Lập trình viên Frontend · Remote', ko: '프론트엔드 개발자 · 리모트' },
         team: { en: 'Team of 5', vi: 'Đội 5 người', ko: '5명 팀' },
         projects: [
+            ...SMEW,
             {
                 name: 'StreamCargo',
                 summary: {

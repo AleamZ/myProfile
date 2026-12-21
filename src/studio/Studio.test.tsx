@@ -23,7 +23,11 @@ it('keeps project links, palette and language controls usable without WebGL', ()
     'href',
     'https://gen-flow-analyzer.vercel.app',
   )
-  expect(screen.getAllByRole('article')).toHaveLength(4)
+  expect(screen.getAllByRole('article')).toHaveLength(7)
+  for (const name of ['SMEW TestOps', 'Hamlet Together', 'HOKA: Bloodfin Saga']) {
+    expect(container.querySelector('#experience')).toHaveTextContent(name)
+    expect(container.querySelector('#work')).toHaveTextContent(name)
+  }
   const color = screen.getByRole('button', { name: 'Change color 2' })
   fireEvent.click(color)
   expect(color).toHaveAttribute('aria-pressed', 'true')

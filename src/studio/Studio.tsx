@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useLang } from '../i18n/LanguageProvider'
 import { LANGS } from '../i18n/lang'
+import SmewShowcase from './SmewShowcase'
 import { PROJECTS } from '../data/projects'
 import { EDUCATION, EXPERIENCE } from '../data/experience'
 import { SKILLS } from '../data/skills'
@@ -421,6 +422,7 @@ export default function Studio() {
           <span>.</span>
         </h2>
         <div className="gallery">
+          <SmewShowcase paused={paused} />
           {PROJECTS.filter((p) => !['toast', 'amanotes'].includes(p.id)).map((p) => {
             const demo = p.id === 'genflow' ? 'https://gen-flow-analyzer.vercel.app' : p.demoUrl
             return (
@@ -479,7 +481,7 @@ export default function Studio() {
           <span>.</span>
         </h2>
         {EXPERIENCE.map((j, i) => (
-          <details key={j.id} open={i === 0}>
+          <details key={j.id} open={i === 0 || j.id==='smew-tech'}>
             <summary>
               <small>{j.period[lang]}</small>
               <strong>{j.company}</strong>
