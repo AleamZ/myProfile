@@ -1,3 +1,4 @@
+import { placeLabels } from './globeLabels'
 import { wireEarth } from './wireEarth'
 import * as T from 'three'
 import { geoEquirectangular, geoPath } from 'd3-geo'
@@ -68,7 +69,6 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
   scene.add(earth)
   const map = texture()
   const scan = wireEarth(earth, map)
-  const labels = [...places, ...islands].map((p) => p.label)
   const points = [...places, ...islands].map((p) => surface(p.point))
   const pinShape = new T.SphereGeometry(1, 16, 12)
   const markers = points.map((v, i) => {
@@ -101,6 +101,23 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
   const root = canvas.parentElement!
   const tags = Array.from(root.querySelectorAll<SVGGElement>('g'))
   const buttons = Array.from(root.querySelectorAll('button'))
+  const anchors = tags.map((tag, i) => ({
+    tag,
+    button: buttons[i],
+    text: tag.querySelector('text'),
+    line: tag.querySelector('polyline')!,
+    circle: tag.querySelector('circle')!,
+  }))
+  const pins = markers.map(() => ({ x: 0, y: 0, visible: false }))
+  function measureLabels() {
+    const unit = 600 / Math.max(canvas.clientWidth, 1)
+    return anchors.map(({ button, text }) =>
+      button
+        ? { width: button.offsetWidth * unit, height: button.offsetHeight * unit }
+        : { width: (text?.getComputedTextLength() || 110) + 10, height: 26 },
+    )
+  }
+  let sizes = measureLabels()
   let lon = 68,
     lat = 9,
     radius = 260,
@@ -137,16 +154,26 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
       pin.scale.setScalar((i === active ? 5.6 : 3.5) / radius)
       pin.material.color.set(i === active ? 0xffca66 : i < places.length ? 0xeeffff : 0x75ffd0)
       screen.copy(pin.position).applyMatrix4(earth.matrixWorld)
-      const hidden = screen.z < 0 || Math.hypot(screen.x, screen.y) > 278
-      const tag = tags[i]
-      tag.style.visibility = hidden ? 'hidden' : 'visible'
-      if (buttons[i]) buttons[i].hidden = hidden
-      const x = 300 + screen.x,
-        y = 300 - screen.y
-      const [tx, ty] = labels[i]
-      const elbow = tx + (tx < 300 ? 1 : -1) * Math.min(32, Math.abs(x - tx) * 0.4)
-      tag.querySelector('polyline')!.setAttribute('points', [x, y, elbow, ty, tx, ty].join(' '))
-      tag.querySelector('circle')!.setAttribute('transform', 'translate(' + x + ' ' + y + ')')
+      pins[i].visible = screen.z >= 0 && Math.hypot(screen.x, screen.y) <= 278
+      pins[i].x = 300 + screen.x
+      pins[i].y = 300 - screen.y
+    })
+    const boxes = placeLabels(pins, sizes)
+    anchors.forEach(({ tag, button, text, line, circle }, i) => {
+      const { x, y, visible } = pins[i]
+      const visibility = visible ? 'visible' : 'hidden'
+      tag.style.visibility = visibility
+      if (button) button.style.visibility = visibility
+      if (!visible) return
+      const { left, right, y: ty, height } = boxes[i]
+      const tx = T.MathUtils.clamp(x, left, right)
+      const elbow = tx + T.MathUtils.clamp((x - tx) * 0.4, -24, 24)
+      line.setAttribute('points', [x, y, elbow, ty, tx, ty].join(' '))
+      circle.setAttribute('transform', 'translate(' + x + ' ' + y + ')')
+      if (button) {
+        button.style.left = left / 6 + '%'
+        button.style.top = (ty - height / 2) / 6 + '%'
+      } else text?.setAttribute('transform', 'translate(' + (left + 5) + ' ' + ty + ')')
     })
     paths.forEach(({ curve, light }, i) =>
       curve.getPoint((time * 0.26 + i * 0.5) % 1, light.position),
@@ -159,10 +186,12 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
   }
   const resize = new ResizeObserver(() => {
     const size = Math.min(1400, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)))
-    if (size) renderer.setSize(size, size, false)
+    if (size && canvas.width !== size) renderer.setSize(size, size, false)
+    sizes = measureLabels()
     request()
   })
   resize.observe(canvas)
+  buttons.forEach((button) => resize.observe(button))
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     request()

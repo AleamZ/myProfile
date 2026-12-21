@@ -216,8 +216,11 @@
 #journey .sphere canvas:active {
   cursor: grabbing;
 }
-.sphere button[hidden] {
-  display: none;
+.sphere button {
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  transform: none;
 }
 .sphere .drag-info {
   position: absolute;
@@ -227,12 +230,6 @@
   font-size: 12px;
   white-space: nowrap;
   color: #abc9ce;
-}
-.sphere button[data-side='left'] {
-  transform: translate(-100%, -50%);
-}
-.sphere button[data-side='right'] {
-  transform: translate(0, -50%);
 }
 .sphere button:before,
 .sphere button:after {
