@@ -5,7 +5,7 @@
   width: 100%;
   text-align: left;
 }
-.smew-card .links button:hover {
+.smew-card .links a:hover {
   color: var(--accent);
 }
 .smew-card .art {
@@ -60,7 +60,7 @@
   transition: 0.5s;
 }
 .cover:hover .flow-board,
-.showcase-dialog .flow-board {
+.test-visual:focus-within .flow-board {
   transform: none;
 }
 .flow-logo {
@@ -117,77 +117,4 @@
 }
 .flow-line div:last-child svg {
   color: #94efba;
-}
-.showcase-dialog {
-  margin: auto;
-  width: min(92vw, 870px);
-  max-height: 92dvh;
-  overflow: auto;
-  border: 0;
-  padding: 0;
-  border-radius: 22px;
-  color: inherit;
-  background: #fff;
-}
-.showcase-dialog::backdrop {
-  background: #0a1028ba;
-  backdrop-filter: blur(8px);
-}
-.showcase-dialog > div {
-  padding: clamp(15px, 3vw, 30px);
-}
-.showcase-dialog figure {
-  margin: 0 auto 16px;
-  max-width: 540px;
-}
-.showcase-dialog figcaption {
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  padding-top: 8px;
-}
-.showcase-head,
-.shot-nav {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.showcase-head {
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-.showcase-head h3 {
-  margin: 0;
-}
-.showcase-dialog button {
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  background: #ecf1fa;
-}
-.showcase-dialog button:hover {
-  color: white;
-  background: var(--accent);
-}
-.shot-nav {
-  justify-content: center;
-  margin: 14px 0;
-}
-.game-shot {
-  width: 100%;
-  max-height: 53vh;
-  aspect-ratio: 16/9;
-  object-fit: contain;
-  background: #091c24;
-  display: block;
-}
-.showcase-dialog .test-visual,
-.game-shot {
-  border-radius: 12px;
-}
-html:has(.showcase-dialog[open]) {
-  overflow: hidden;
 }

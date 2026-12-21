@@ -1,0 +1,33 @@
+#fish canvas{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fish .swimming canvas{display:block}
+.swimming #portrait{visibility:hidden}
+#cards button{position:relative}
+#cards button:after{content:"▶";position:absolute;top:6%;right:7%;border:1px solid #ffe7ad99;border-radius:50%;font-size:11px;width:1.9em;line-height:1.9;background:#001822bf;color:#fff2ca}
+#rules{background:radial-gradient(ellipse at center,#0a474d,transparent 70%)}
+#rules p,#rules details,#numbers{max-width:760px;margin:22px auto}
+#numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:20px 0;border-block:1px solid #ffd27059;line-height:2}
+#numbers div+div{border-left:1px solid #ffd27059}
+#numbers strong,#rules summary{font:700 20px Lora,serif;color:var(--gold)}
+#rules details{text-align:left;padding:12px 0;border-bottom:1px solid #ffd27040}
+#rules summary{cursor:pointer}
+#rules .gold{margin-top:16px}
+dialog:has(#viewer:not([hidden])){width:min(95vw,930px)}
+dialog:has(#viewer:not([hidden])) video{max-height:50dvh;background:#001419}
+#transport,#reel{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px}
+#transport button,#reel button{border:1px solid #ffda8955;padding:5px 10px;border-radius:8px}
+#transport button[aria-pressed=true],#reel button[aria-pressed=true]{border-color:var(--gold);background:#135352}
+#viewer{padding-bottom:10px;font-size:14px}
+#explain{margin:5px 6%;line-height:1.5}
+#reel button{display:flex;align-items:center;gap:7px}
+#reel img{width:42px;border-radius:6px}
+@media(min-width:941px) and (max-width:1150px){nav{gap:16px;font-size:14px}header{padding:0 2%}.brand{width:72px}}
+@media(max-width:700px){
+ #viewer,#numbers{font-size:13px}
+ #numbers strong{font-size:15px}
+ #rules summary{font-size:17px}
+ #transport,#reel{gap:4px}
+ #transport button{padding:6px 5px}
+ #reel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #reel button{flex-direction:column;padding:5px 0;font-size:11px;align-self:stretch}
+ #cards button:after{font-size:9px}
+}

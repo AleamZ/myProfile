@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#042833">
+<title>HOKA: Bloodfin Saga | SMEW Studio</title>
+<meta name="description" content="HOKA: Bloodfin Saga — Raise, breed and battle elemental fish.">
+<link rel="icon" href="assets/SealThuy.webp">
+<link rel="preload" href="assets/lagoon.webp" as="image">
+<link rel="stylesheet" href="site.css?v=13"><link rel="stylesheet" href="guide.css?v=5">
+<script defer src="translations.js?v=13"></script><script defer src="language.js?v=13"></script><script defer src="skills.js"></script><script defer src="site.js?v=14"></script><script defer src="lagoon.js"></script>
+<script defer src="fish.js?v=9"></script><script defer src="guide.js?v=14"></script><link rel="stylesheet" href="pond.css?v=9"><script defer src="pond.js?v=13"></script><script defer src="guardians.js?v=5"></script><script defer src="hatch.js?v=13"></script><meta name="robots" content="noindex,nofollow"></head>
+<body>
+<header>
+<a href="https://smew.studio/" class="brand"><img src="assets/smew.webp" alt="SMEW Studio"></a>
+<nav id="nav">
+<a href="#home" class="active" data-label="0" data-en="Home">Trang chủ</a>
+<a href="#fish" data-label="1" data-en="Five elements">Cá Ngũ Hành</a>
+<a href="#world" data-label="2" data-en="Gameplay">Lối chơi</a>
+<a href="#breed" data-label="3" data-en="Breeding">Lai tạo</a><a href="#rules" data-label="4" data-en="Mechanics">Cơ chế</a><a href="#decor" data-label="5" data-en="Decorate">Trang trí</a>
+<a href="#statues" data-label="6" data-en="Statues">Tượng thần</a><a href="#community" data-label="7" data-en="Community">Cộng đồng</a>
+</nav>
+<div class="controls">
+<button id="sound" aria-label="Bật nhạc" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<div class="language">
+<button id="lang" aria-expanded="false" aria-controls="languages"><img id="flag" alt=""><span id="shortLang">EN</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="languages" hidden></div></div>
+<button id="burger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+</div></header>
+<main>
+<section id="home">
+<div class="scene"></div><div id="bubbles" aria-hidden="true"></div>
+<div class="hero">
+<img src="assets/hoka.webp" class="logo" alt="HOKA" fetchpriority="high">
+<h1 data-label="8" data-en="Legend of the Jade Spring">HOKA: Bloodfin Saga</h1>
+<div class="flourish" aria-hidden="true"><i></i></div>
+<button class="gold" id="play"><svg viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg><span data-label="9" data-en="Watch gameplay">Xem gameplay</span></button>
+</div>
+<a class="down" href="#fish"><span data-label="10" data-en="Explore">Khám phá</span><svg viewBox="0 0 46 24"><path d="m2 3 21 12L44 3M13 15l10 6 10-6"/><path fill="currentColor" d="m23 2 4 4-4 4-4-4Z"/></svg></a>
+</section>
+<section id="fish" class="block">
+<h2 data-label="11" data-en="Fish of the five elements">Cá Ngũ Hành</h2>
+<div class="flourish"><i></i></div>
+<div id="elements" class="tabs"></div>
+<div class="split">
+<div class="pool"><img id="portrait" alt=""><div class="rings"></div></div>
+<div class="copy"><h3 id="fishName"></h3><p id="nature"></p><div id="cards"></div><small data-label="12" data-en="Select a card to see its skill in action.">Chọn một lá bài để xem chiêu thức.</small></div>
+</div>
+</section>
+<div class="jump"><a href="#cycle" data-label="13" data-en="Element guide ↓">Vòng Ngũ Hành ↓</a><a href="#breed" data-label="14" data-en="Breeding ↓">Lai tạo ↓</a></div>
+<section id="cycle" class="block">
+<h2 data-label="15" data-en="Elemental bonds">Tương sinh và tương khắc</h2><div class="flourish"><i></i></div>
+<div class="split"><div id="wheel"><svg viewBox="0 0 400 400" aria-hidden="true"></svg></div>
+<div class="copy"><div id="relations" class="tabs"></div><h3 id="pair"></h3><p id="bonus"></p><p id="weakness"></p><small data-label="16" data-en="Choose an element on the wheel to follow its arrows.">Chọn một hệ trên vòng tròn để xem chiều mũi tên.</small></div></div>
+</section>
+<section id="world" class="block">
+<h2 data-label="17" data-en="Life at the Jade Spring">Một ngày ở Suối Ngọc</h2><div class="flourish"><i></i></div>
+<div id="modes" class="tabs"></div><div class="jump"><a href="#breed" data-label="18" data-en="Try a cross">Thử lai cá</a><a href="#decor" data-label="19" data-en="Design your pond">Trang trí bể cá</a></div>
+<figure><button id="zoom" aria-label="Phóng to"><img id="screen" alt="" loading="lazy"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button><figcaption id="story"></figcaption><button id="watchMode" class="gold" hidden></button></figure>
+</section>
+<section id="breed" class="block">
+<h2 data-label="20" data-en="Breeding at the Crystal Cave">Lai tạo tại Động Linh Thạch</h2><div class="flourish"><i></i></div>
+<p data-label="21" data-en="Choose two pure fish. Each part inherits half its genes from each parent.">Chọn hai cá thuần chủng. Mỗi bộ phận của cá con nhận một nửa gen từ bố và một nửa từ mẹ.</p>
+<div class="breeders">
+<div role="group" aria-labelledby="fatherTitle"><h3 id="fatherTitle" data-label="22" data-en="Father">Cá bố</h3><div id="father"></div></div>
+<span aria-hidden="true">×</span>
+<div role="group" aria-labelledby="motherTitle"><h3 id="motherTitle" data-label="23" data-en="Mother">Cá mẹ</h3><div id="mother"></div></div>
+</div>
+<div class="gene-intro">
+<h3 id="possibilities"></h3>
+<p id="odds"></p>
+<strong data-label="24" data-en="Genes in each part">Gen trong từng bộ phận</strong><div id="geneBar"></div>
+</div>
+<div class="split offspring">
+<div class="hatch-preview">
+<div id="nursery"><div id="swimmer"><img id="child" alt="" width="1024" height="600"></div><canvas id="shell" width="960" height="800" aria-hidden="true" hidden></canvas></div>
+<div id="hatchResult" aria-live="polite"></div>
+<button class="gold" id="hatch" data-label="25" data-en="Hatch an egg">Ấp thử một trứng</button>
+</div>
+<div class="copy"><h3 id="breedName"></h3>
+<div id="inherit"></div><small data-label="26" data-en="Choose a skill to watch it in battle.">Chạm vào chiêu để xem video chiến đấu.</small>
+</div></div>
+<div id="catalog">
+<h3 data-label="27" data-en="Explore all 16 appearances">Xem đủ 16 kiểu ngoại hình</h3>
+<p data-label="28" data-en="Select a fish to inspect its four skills. Each appearance has the same chance, including a perfect resemblance to a parent.">Chọn một cá để xem bốn chiêu. Mỗi kiểu đều có cơ hội như nhau, kể cả khi cá con trông giống hệt bố hoặc mẹ.</p>
+<div id="variants"></div>
+</div>
+<div class="heredity">
+<h3 data-label="29" data-en="What happens to hidden genes?">Gen ẩn đi đâu?</h3>
+<p id="hiddenGenes"></p>
+<div id="descendants">
+<h4 data-label="30" data-en="Pair this offspring with another pure fish">Thử ghép cá con với một cá thuần khác</h4>
+<div class="tabs" id="partner"></div>
+<strong data-label="31" data-en="Next generation · genes in each part">Đời tiếp theo · Gen trong mỗi bộ phận</strong>
+<div id="nextGenes" aria-live="polite"></div>
+<p id="example"></p>
+</div>
+</div>
+<button id="cave" data-label="32" data-en="View breeding in game ↗">Xem màn lai tạo trong game ↗</button>
+</section>
+<section id="rules" class="block">
+<h2 data-label="33" data-en="How battles work">Cơ chế chiến đấu</h2><div class="flourish"><i></i></div>
+<p data-label="34" data-en="Each fish has four skills, one from its head, body, fins and tail. A hybrid can draw skills from different elements.">Mỗi cá có bốn chiêu từ đầu, thân, vây và đuôi. Cá lai có thể dùng chiêu của nhiều hệ.</p>
+<div id="formats" class="tabs"></div>
+<div id="numbers" aria-live="polite"></div>
+<p id="tip"></p>
+<details><summary data-label="35" data-en="How do I choose a target?">Cá sẽ đánh mục tiêu nào?</summary>
+<p data-label="36" data-en="A fish locks onto the nearest enemy for its combo. Ties are broken at random. If the target falls, remaining single-target attacks are wasted. Rear strikes and area attacks follow their own rules.">Mỗi cá dồn đòn vào một địch gần nhất. Nếu hai địch gần bằng nhau, cá chọn ngẫu nhiên một mục tiêu. Khi mục tiêu gục, các đòn đơn còn lại sẽ phí. Chiêu đánh hàng sau và đánh lan vẫn có quy tắc riêng.</p></details>
+<details><summary data-label="37" data-en="What carries over between waves?">Qua cửa mới có hồi máu không?</summary>
+<p data-label="38" data-en="Each stage has three waves. Keep your remaining health, cards and energy between waves, then draw and recharge as in a new round. Fallen fish stay down.">Mỗi ải có ba cửa. Qua cửa, cá giữ lượng máu còn lại, bài trên tay và năng lượng. Bạn rút bài và hồi năng lượng như đầu vòng mới. Cá đã gục không hồi sinh.</p></details>
+<a class="gold" href="#fish" data-label="39" data-en="Explore skills">Xem chiêu thức</a>
+</section>
+<section id="decor" class="block">
+<h2 data-label="40" data-en="Design your pond">Trang trí bể cá</h2><div class="flourish"><i></i></div>
+<p data-label="41" data-en="Start with a backdrop, arrange plants and rocks, then add buildings and a guardian. Leave open water for your fish.">Chọn nền hồ, xếp cây và đá, rồi đặt công trình và tượng thần. Chừa một khoảng nước thoáng ở giữa cho đàn cá bơi.</p>
+<div id="places" class="tabs"></div>
+<figure><button id="enlarge"><img id="place" loading="lazy" alt=""></button><figcaption id="design"></figcaption></figure>
+<a href="#statues" data-label="42" data-en="Meet the five guardians ↓">Xem năm tượng thần ↓</a>
+</section>
+<section id="statues" class="block">
+<h2 data-label="43" data-en="Guardians of the spring">Tượng thần Suối Ngọc</h2><div class="flourish"><i></i></div>
+<div class="split"><div class="pool"><img id="idol" alt="" loading="lazy"><div class="rings"></div></div>
+<div class="copy"><h3 id="idolName"></h3><div id="levels" class="tabs"></div><div id="cast"></div><small data-label="44" data-en="Choose a statue and a level to compare designs.">Chọn tượng và cấp để xem từng dáng vẻ.</small></div></div>
+</section>
+<section id="community" class="block">
+<h2 data-label="45" data-en="Join the HOKA community">Cộng đồng HOKA</h2><p data-label="46" data-en="Follow SMEW Studio for news about the game’s release.">Theo dõi SMEW Studio để nhận tin về ngày ra mắt game.</p>
+<p id="platforms"></p><div class="social"><a class="gold" href="https://discord.gg/na2G2D4Crg" data-label="47" data-en="Join Discord">Vào Discord</a><a href="https://www.youtube.com/@smew_studio">YouTube ↗</a><a href="https://www.tiktok.com/@smew.tech">TikTok ↗</a></div>
+</section>
+</main>
+<footer><a href="https://smew.studio/">© SMEW Studio</a><a href="https://smew.studio/privacy.html" data-label="48" data-en="Privacy">Quyền riêng tư</a><a href="https://smew.studio/terms.html" data-label="49" data-en="Terms">Điều khoản</a><a href="#home" data-label="50" data-en="Back to top ↑">Đầu trang ↑</a></footer>
+<audio id="music" loop preload="none" src="assets/pond.mp3"></audio>
+<dialog><div class="toolbar"><strong id="caption"></strong><button id="close" aria-label="Đóng">×</button></div><div id="chapters" class="tabs" hidden></div><video controls playsinline hidden></video><img alt="" hidden><div id="viewer" hidden>
+<div id="transport"><button id="prev">←</button><span id="order"></span><button id="next">→</button>
+<button id="rewind">−1f</button><button id="advance">+1f</button>
+<button data-speed=".25">0.25×</button><button data-speed=".5">0.5×</button><button data-speed="1">1×</button></div>
+<p id="explain"></p><div id="reel"></div>
+</div><p id="error" hidden></p></dialog>
+<a class="aleam-back" href="/#work" style="position:fixed;left:14px;bottom:14px;z-index:9998;background:#101828e8;color:white;border:1px solid #ffffff59;border-radius:50px;padding:10px 16px;font:600 14px/1.3 system-ui;text-decoration:none;box-shadow:0 3px 18px #0002">← AleamZ</a></body></html>

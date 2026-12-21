@@ -1,0 +1,62 @@
+:root {
+  --font-body: 'Manrope Variable';
+  --font-mono: Consolas;
+  scroll-padding-top: 78px;
+}
+.product-nav,
+.product-nav nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-weight: 650;
+  min-height: 71px;
+}
+.product-nav nav {
+  margin: auto;
+  font-size: 14px;
+}
+.product-nav select {
+  padding: 7px;
+  border: 0;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.lp-tour .testops-panel {
+  grid-column: 1/-1;
+  max-width: 1010px;
+  width: 100%;
+  margin: auto;
+}
+.lp-tour .tabpanel {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 1050px) {
+  .product-nav nav {
+    display: none;
+  }
+  .product-nav select {
+    margin-left: auto;
+  }
+}
+@media (max-width: 600px) {
+  .product-nav {
+    gap: 4px;
+    padding-inline: 12px;
+  }
+  .product-nav .btn {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .product-nav .brand {
+    font-size: 15px;
+    gap: 6px;
+    margin: 0;
+  }
+  .product-nav select {
+    padding-inline: 2px;
+  }
+}

@@ -12,7 +12,10 @@ if (/^\/classic\/?$/.test(location.pathname)) {
     root.render(<App />),
   )
 } else {
-  import('./studio/Studio').then(({ default: Studio }) =>
+  const page = /^\/projects\/testops(?:\/index\.html)?\/?$/.test(location.pathname)
+    ? import('./testops/TestOps')
+    : import('./studio/Studio')
+  page.then(({ default: Studio }) =>
     root.render(
       <LanguageProvider>
         <Studio />

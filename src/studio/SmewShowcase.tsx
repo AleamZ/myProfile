@@ -1,31 +1,12 @@
-import { useRef, useState } from 'react'
-import { Braces, Database, Globe, Check, Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Braces, Database, Globe, Check, ArrowUpRight } from 'lucide-react'
 import { SMEW } from '../data/smew'
 import { useLang } from '../i18n/LanguageProvider'
 import './smew.css'
 
 const labels = {
-  en: [
-    'View details',
-    'Gameplay gallery',
-    'Previous',
-    'Next',
-    'Test flow preview',
-    'Web',
-    'API',
-    'Database',
-  ],
-  vi: [
-    'Xem chi tiết',
-    'Ảnh trong game',
-    'Ảnh trước',
-    'Ảnh tiếp',
-    'Minh họa luồng kiểm thử',
-    'Web',
-    'API',
-    'Dữ liệu',
-  ],
-  ko: ['상세 보기', '게임 갤러리', '이전', '다음', '테스트 흐름 예시', '웹', 'API', '데이터베이스'],
+  en: ['Web', 'API', 'Database'],
+  vi: ['Web', 'API', 'Dữ liệu'],
+  ko: ['웹', 'API', '데이터베이스'],
 }
 function Flow() {
   const { lang } = useLang()
@@ -39,7 +20,7 @@ function Flow() {
           {[Globe, Braces, Database, Check].map((Icon, i) => (
             <div key={i}>
               <Icon aria-hidden="true" />
-              {labels[lang][5 + i] ?? 'Pass'}
+              {labels[lang][i] ?? 'Pass'}
             </div>
           ))}
         </div>
@@ -49,26 +30,15 @@ function Flow() {
 }
 
 function Feature({ project: p, paused }: { project: (typeof SMEW)[number]; paused: boolean }) {
-  const { lang, t } = useLang()
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [slide, setSlide] = useState(0)
-  const [shown, show] = useState(false)
-  const count = p.shots.length,
-    l = labels[lang]
-  const open = () => {
-    setSlide(0)
-    show(true)
-    dialog.current?.showModal()
-  }
-  const shift = (d: number) => setSlide((n) => (n + count + d) % count)
-  const title = p.id + '-title'
-  const action = count ? l[1] : l[0]
+  const { lang } = useLang()
+  const href = '/projects/' + p.id + (p.id === 'testops' ? '/' : '/index.html')
+  const action = { en: 'Explore project', vi: 'Khám phá dự án', ko: '프로젝트 보기' }[lang]
   return (
     <article className="smew-card">
-      <button
+      <a
         className="cover"
         aria-label={action + ' · ' + p.name}
-        onClick={open}
+        href={href}
         onPointerMove={(e) => {
           if (paused || e.pointerType === 'touch') return
           const r = e.currentTarget.getBoundingClientRect()
@@ -81,7 +51,7 @@ function Feature({ project: p, paused }: { project: (typeof SMEW)[number]; pause
         onPointerLeave={(e) => e.currentTarget.removeAttribute('style')}
       >
         <div className={'art ' + p.id} aria-hidden="true">
-          {count ? (
+          {p.id !== 'testops' ? (
             <>
               <img className="game-bg" src={'/work/' + p.id + '.webp'} loading="lazy" alt="" />
               <img className="game-title" loading="lazy" src={'/work/' + p.id + '-logo.webp'} alt="" />
@@ -91,9 +61,9 @@ function Feature({ project: p, paused }: { project: (typeof SMEW)[number]; pause
           )}
         </div>
         <span>
-          <Maximize2 size={19} />
+          <ArrowUpRight size={19} />
         </span>
-      </button>
+      </a>
       <h3>{p.name}</h3>
       <p>{p.blurb[lang]}</p>
       <div className="tags">
@@ -102,57 +72,8 @@ function Feature({ project: p, paused }: { project: (typeof SMEW)[number]; pause
         ))}
       </div>
       <div className="links">
-        <button onClick={open}>{action} ↗</button>
+        <a href={href}>{action} ↗</a>
       </div>
-      <dialog
-        ref={dialog}
-        aria-labelledby={title}
-        className="showcase-dialog"
-        onClose={() => show(false)}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close()
-        }}
-        onKeyDown={(e) => {
-          if (count && e.key === 'ArrowLeft') shift(-1)
-          if (count && e.key === 'ArrowRight') shift(1)
-        }}
-      >
-        <div>
-          <div className="showcase-head">
-            <h3 id={title}>{p.name}</h3>
-            <button aria-label={t.modal.close} onClick={() => dialog.current?.close()}>
-              <X />
-            </button>
-          </div>
-          {shown &&
-            (count ? (
-              <>
-                <img
-                  className="game-shot"
-                  alt={p.name + ' · ' + l[1] + ' ' + (slide + 1)}
-                  src={'/work/' + p.shots[slide] + '.webp'}
-                />
-                <div className="shot-nav">
-                  <button aria-label={l[2]} onClick={() => shift(-1)}>
-                    <ChevronLeft />
-                  </button>
-                  <span aria-live="polite">
-                    {slide + 1} / {count}
-                  </span>
-                  <button aria-label={l[3]} onClick={() => shift(1)}>
-                    <ChevronRight />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <figure>
-                <Flow />
-                <figcaption>{l[4]}</figcaption>
-              </figure>
-            ))}
-          <p>{p.summary[lang]}</p>
-        </div>
-      </dialog>
     </article>
   )
 }

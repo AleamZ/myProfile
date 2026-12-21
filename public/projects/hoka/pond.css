@@ -1,0 +1,124 @@
+.jump{display:flex;justify-content:center;flex-wrap:wrap;gap:26px;color:var(--gold);margin:20px auto;font-size:15px}
+#cycle,#breed,#decor{background:radial-gradient(ellipse at 50% 50%,#07515585,transparent 72%)}
+#breed>p,#decor>p{max-width:740px;margin:20px auto 32px}
+#cycle .tabs,#breed .tabs{justify-content:flex-start;margin-bottom:24px}
+#wheel{width:min(100%,450px);aspect-ratio:1;position:relative;margin:auto}
+#wheel svg{width:100%;height:100%;position:absolute;inset:0}
+#wheel button{position:absolute;transform:translate(-50%,-50%);width:21%;aspect-ratio:1;border-radius:50%;border:1px solid #bceee84a;background:#03252f;display:grid;align-content:center;justify-items:center;font-size:clamp(12px,1.45vw,16px)}
+#wheel img{width:44%;aspect-ratio:1;object-fit:contain}
+#wheel button[aria-pressed=true]{border-color:#ffda89;color:var(--gold);box-shadow:0 0 22px #ffcf7244}
+#wheel .destination{background:#186062}
+#inherit{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#inherit button{display:flex;align-items:center;gap:10px;font-size:14px;text-align:left;color:#caefee}
+#inherit b{color:var(--gold)}#inherit img{width:32%;border-radius:12px;border:1px solid #b68942}
+#inherit button:hover{transform:translateY(-4px)}
+#enlarge{display:block;width:100%;cursor:zoom-in}
+#place{display:block;width:100%;aspect-ratio:13/6;border-radius:18px;border:2px solid #dcbe79}
+#decor>a{display:inline-block;color:var(--gold);margin-top:25px}
+#statues canvas{position:absolute;width:116%;height:116%;pointer-events:none;top:-8%;left:-8%}
+#statues .pool{width:94%;margin:auto}
+#statues .rings{--accent:var(--aura)}
+#statues #idol{width:88%;height:88%}
+#statues .pool canvas:first-child{z-index:-1}
+#statues{overflow:hidden}
+@media(max-width:760px){
+ #cycle .tabs,#breed .tabs{justify-content:center;margin-top:28px}
+ #breed .split .copy{margin-top:32px}#inherit{gap:12px 6px}#inherit button{font-size:12px;gap:5px}
+ #statues .pool{width:min(88%,400px);margin:32px auto}
+ #places{gap:5px}#places button{font-size:13px}
+}
+@media(max-height:800px) and (min-width:940px){#fish{padding:36px 6%}#fish .pool{max-height:372px;width:100%}#fish .split{max-width:1010px}}
+#cave{margin-top:16px;color:var(--gold)}
+@media(min-width:941px){nav{gap:clamp(14px,2vw,40px)}}
+@media(min-width:941px) and (max-width:1150px){nav{gap:12px;font-size:13px}}
+@media(max-width:940px){nav.open{max-height:calc(100dvh - 68px);overflow:auto;justify-content:flex-start}}
+@media(max-height:850px) and (min-width:761px){
+ #statues,#breed,#cycle,#decor{padding-block:34px}
+ #statues .pool{width:min(94%,59vh)}
+ #statues h2,#breed h2,#cycle h2,#decor h2{font-size:40px}
+ #statues .flourish,#breed .flourish,#cycle .flourish{margin:13px auto}
+ #statues .split{margin-top:6px}
+
+}
+
+.breeders{display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:center;max-width:1110px;margin:auto}
+.breeders h3{font-size:21px;margin-bottom:10px}
+.breeders>span{font:700 32px Lora;color:var(--gold)}
+#father,#mother{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.breeders button{position:relative;border-radius:13px;background:#03263096;border:1px solid #76e9da36;padding:7px 2px;font-size:14px}
+.breeders img{display:block;width:100%;aspect-ratio:1024/600;margin-bottom:4px}
+#father img{transform:scaleX(-1)}
+.breeders button:hover,.breeders button[aria-pressed=true]{color:var(--gold);background:#15514d;border-color:#ffda89;box-shadow:0 0 16px #ffca522a}
+.breeders [aria-pressed=true]:after{content:"✓";position:absolute;right:-4px;top:-5px;background:#ffda89;color:#073441;border-radius:50%;width:18px;line-height:18px}
+#breed .offspring{max-width:1040px;margin-top:24px}
+#child{display:block;width:min(100%,420px);height:auto;margin:auto;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--glow) 29%,transparent),transparent);filter:drop-shadow(0 10px 14px #001b27aa)}
+#breed #cross{justify-content:center;margin:0;gap:20px}
+#breed #cross[hidden]{display:none}
+#cross button{font-size:14px;padding:5px}
+#cross img{width:22px;height:22px}
+#breedName{font-size:clamp(23px,2.3vw,34px);margin-bottom:22px}
+#breed>small{max-width:740px;margin:22px auto 0}
+@media(max-width:880px){
+ .breeders{grid-template-columns:1fr;gap:15px;max-width:500px}
+ .breeders>span{display:none}.breeders h3{font-size:17px;margin-bottom:6px}
+ .breeders button{font-size:12px;padding:4px 1px}
+ #breed .offspring{display:block;text-align:center}
+ #breed .copy{text-align:center;margin-top:22px}
+ #child{width:76%}
+ #breed>p{font-size:14px;margin:10px auto 16px}
+ #breed .flourish{margin:12px auto}
+}
+@media(min-width:881px) and (max-height:800px){
+ #breed{padding-block:22px}
+ #breed>p{margin:10px auto 14px}
+ #child{width:70%}
+ #breed .offspring{margin-top:16px}
+ #breed>small{margin-top:12px}
+}
+#breed .gene-intro,#breed .heredity,#catalog{margin:38px auto 0;max-width:1050px}
+#breed .gene-intro{margin-top:26px}
+#breed .gene-intro h3,#catalog h3,#breed .heredity h3{font-size:clamp(22px,2.3vw,31px)}
+#breed .gene-intro p,#catalog p,.heredity p{max-width:765px;margin:12px auto;font-size:15px}
+#geneBar,#nextGenes{display:flex;max-width:540px;margin:18px auto;gap:4px}
+#geneBar span,#nextGenes span{border-top:3px solid var(--element);color:var(--element);background:color-mix(in srgb,var(--element) 10%,#022430);padding:7px 0;font-size:14px}
+#hatchResult{font-size:14px;color:#ffdf9e;margin:5px auto 14px}
+#hatch{font-size:16px;width:235px;height:53px}
+#variants{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin:20px 0}
+#variants button{background:linear-gradient(155deg,#0b454c,#01252f);border:1px solid #75cfba55;border-radius:12px;position:relative;padding:6px 4px 12px}
+#variants img{width:100%;aspect-ratio:1024/600;display:block}
+#variants span{position:absolute;bottom:1px;left:8px;font-size:12px;color:#c7e7db}
+#variants button:is(:hover,[aria-pressed=true]){border-color:var(--gold);background:radial-gradient(#277564,#053038);box-shadow:0 0 14px #ffdc7430}
+#variants button[aria-pressed=true]:after{content:'✓';position:absolute;top:-4px;right:-3px;border-radius:50%;width:21px;background:var(--gold);color:#012935;font-size:13px}
+#breed .heredity{border-top:1px solid #ffde8738;padding-top:36px}
+#breed #partner{justify-content:center;margin:10px auto 23px}
+#descendants h4{margin:24px auto 8px;color:var(--gold)}
+#breed .offspring{margin-top:18px}
+#breed #child{width:min(84%,370px)}
+@media(max-width:760px){
+ #variants{grid-template-columns:repeat(4,1fr);gap:6px}
+ #breed #partner button{flex-direction:column}
+ #nextGenes span,#geneBar span{font-size:12px}
+ #breed .gene-intro p,#catalog p,.heredity p{font-size:14px}
+}
+#inherit button small{margin-top:3px;font-size:12px;line-height:1.35}
+#breed .offspring{scroll-margin-top:24px}
+#inherit button img{max-width:72px}
+@media(max-width:540px){
+ #inherit button{align-items:flex-start;flex-direction:column;text-align:center;align-items:center}
+ #inherit button img{width:54px}
+ #inherit button small{font-size:11px}
+ #breed #child{max-height:155px;object-fit:contain}
+ #breed .offspring .copy{margin-top:14px}
+ #breedName{margin-bottom:12px}
+}
+#nursery{position:relative;width:min(100%,390px,42vh);aspect-ratio:6/5;margin:auto}
+#swimmer,#nursery canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#swimmer{display:grid;place-items:center;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--glow) 18%,transparent),transparent)}
+#breed #swimmer #child{width:88%;height:auto;max-height:none;background:none}
+#swimmer.swimming img{visibility:hidden}
+#swimmer:not(.swimming) canvas,.incubating #swimmer{visibility:hidden}
+.offspring.incubating .copy{visibility:hidden}
+.offspring.incubating{position:relative}
+.offspring.incubating:after{content:attr(data-message);position:absolute;right:0;width:47%;color:var(--gold);font:700 clamp(20px,2vw,28px) Lora}
+#hatch:disabled{cursor:wait;filter:saturate(.55);transform:none}
+@media(max-width:880px){#nursery{width:min(100%,292px,36svh)}.offspring.incubating:after{display:none}}

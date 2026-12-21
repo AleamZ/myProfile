@@ -28,6 +28,15 @@ it('keeps project links, palette and language controls usable without WebGL', ()
     expect(container.querySelector('#experience')).toHaveTextContent(name)
     expect(container.querySelector('#work')).toHaveTextContent(name)
   }
+  const destinations = [...container.querySelectorAll('.smew-card a.cover')].map((a) =>
+    a.getAttribute('href'),
+  )
+  expect(destinations).toEqual([
+    '/projects/testops/',
+    '/projects/hamlet/index.html',
+    '/projects/hoka/index.html',
+  ])
+  expect(container.querySelector('.smew-card dialog')).toBeNull()
   const color = screen.getByRole('button', { name: 'Change color 2' })
   fireEvent.click(color)
   expect(color).toHaveAttribute('aria-pressed', 'true')
