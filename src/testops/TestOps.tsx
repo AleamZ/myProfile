@@ -77,7 +77,7 @@ export default function TestOps() {
               </option>
             ))}
           </select>
-          <a className="btn btn-secondary" href="/#work">
+          <a className="btn btn-secondary" href={new URLSearchParams(location.search).get('from') === 'v3' ? '/v3/#testops' : '/#work'}>
             ← AleamZ
           </a>
         </div>
@@ -140,7 +140,7 @@ export default function TestOps() {
       </main>
       <footer className="site-footer">
         <div className="container product-nav">
-          <a href="/#work">← AleamZ Portfolio</a>
+          <a href={new URLSearchParams(location.search).get('from') === 'v3' ? '/v3/#testops' : '/#work'}>← AleamZ Portfolio</a>
           <a href="#intro">SMEW TestOps ↑</a>
         </div>
       </footer>

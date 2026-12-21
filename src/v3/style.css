@@ -1,0 +1,642 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: 'Manrope Variable', sans-serif;
+  background: #071116;
+  color: #f4faf7;
+  --mint: #7af8cf;
+  --pad: 6.4vw;
+  --tone: var(--mint);
+  font-synthesis: none;
+}
+body {
+  overflow-x: clip;
+}
+::selection {
+  background: #82f8d0;
+  color: #041213;
+}
+button,
+a,
+select,
+summary {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: none;
+  padding: 0;
+}
+button,
+a,
+.actions,
+.mail,
+.tools,
+nav,
+footer,
+header,
+.kicker,
+.available,
+.more,
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+svg {
+  flex: none;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 6px;
+}
+button:hover,
+a:hover,
+summary:hover,
+nav a[aria-current] {
+  color: var(--mint);
+}
+canvas,
+.fallback,
+.wipe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+canvas {
+  display: block;
+}
+.fallback {
+  display: none;
+  background: radial-gradient(ellipse at 75% 50%, #124243, transparent 55%), #071116;
+}
+.no-gl .fallback {
+  display: block;
+}
+.no-gl .drag {
+  background: center/contain no-repeat url(/bot.svg);
+}
+header,
+footer {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  justify-content: space-between;
+  padding: 0 var(--pad);
+  height: clamp(76px, 12svh, 112px);
+  font-size: 14px;
+  font-weight: 650;
+  background: linear-gradient(#030b10af, transparent);
+}
+.brand {
+  font-size: 24px;
+  letter-spacing: -1.25px;
+  font-weight: 850;
+}
+.brand svg,
+em {
+  color: var(--mint);
+  font-style: normal;
+}
+nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 3vw;
+}
+nav .contactLink,
+.hamb {
+  display: none;
+}
+.tools {
+  gap: 1.65vw;
+}
+.tools button svg {
+  width: 17px;
+}
+select {
+  font-weight: 750;
+  font-size: 13px;
+}
+option {
+  background: #0d181d;
+}
+.contactLink {
+  border: 1px solid #ffffff5e;
+  border-radius: 100px;
+  padding: 12px 20px;
+}
+section {
+  min-height: 105svh;
+  display: flex;
+  align-items: center;
+  padding: 16svh var(--pad);
+  position: relative;
+  pointer-events: none;
+}
+#home,
+#contact {
+  min-height: 100svh;
+}
+.anchor {
+  position: absolute;
+  top: 0;
+}
+.copy {
+  width: 47%;
+  pointer-events: auto;
+  position: relative;
+}
+section:nth-child(even) .copy {
+  margin-left: auto;
+  padding-left: 2%;
+}
+#home .copy {
+  width: 54%;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.078em;
+  line-height: 1.03;
+  font-size: min(7.1vw, 13svh);
+  text-wrap: balance;
+}
+h1 {
+  font-size: min(9.65vw, 18svh);
+  line-height: 0.99;
+  margin: 3.7svh 0 2.7svh;
+}
+h1 span {
+  display: block;
+  overflow: hidden;
+  padding: 0.055em 0.12em 0.26em 0;
+  margin: -0.055em 0 -0.26em;
+}
+h1 span + span {
+  margin-top: -0.055em;
+}
+h1 b {
+  display: block;
+  font-weight: 800;
+}
+h1 em {
+  margin-left: 0.015em;
+}
+p {
+  font-size: clamp(16px, 1.39vw, 23px);
+  line-height: 1.57;
+  color: #c4d4d9;
+  margin-top: 3svh;
+  max-width: 38em;
+}
+.role {
+  font-size: clamp(20px, 2.12vw, 44px);
+  letter-spacing: -0.045em;
+  font-weight: 550;
+  margin: 0;
+}
+.available,
+.kicker,
+.drag span,
+footer,
+.more,
+small {
+  font-size: 13px;
+  color: #c5d6d7;
+  font-weight: 550;
+}
+.available i {
+  width: 8px;
+  height: 8px;
+  background: var(--mint);
+  border-radius: 100%;
+  box-shadow:
+    0 0 12px var(--mint),
+    0 0 0 5px #65ffce13;
+  margin: 0 6px;
+}
+.actions,
+.more,
+.tags {
+  flex-wrap: wrap;
+}
+.actions {
+  gap: clamp(18px, 2vw, 42px);
+  margin-top: 5.2svh;
+  font-size: 15px;
+  font-weight: 720;
+}
+.cta {
+  border-radius: 100px;
+  color: #061615;
+  background: var(--tone);
+  padding: 18px 27px;
+  gap: 20px;
+  transition: background 0.22s;
+}
+.cta:hover {
+  background: white;
+  color: #071116;
+}
+.drag,
+.orbit {
+  position: absolute;
+  top: 14%;
+  right: 4%;
+  width: 44%;
+  height: 72%;
+  justify-content: center;
+  align-items: end;
+  touch-action: pan-y;
+}
+.drag {
+  cursor: grab;
+  pointer-events: auto;
+}
+.drag:active {
+  cursor: grabbing;
+}
+.drag span {
+  display: flex;
+  text-shadow: 0 1px 4px #000;
+  gap: 10px;
+  opacity: 0.85;
+}
+footer {
+  inset: auto 0 0;
+  height: 10svh;
+  min-height: 52px;
+  background: linear-gradient(transparent, #040d11c9);
+  font-size: 12px;
+}
+footer svg {
+  width: 16px;
+}
+.meter {
+  flex: 1;
+  height: 1px;
+  background: #ffffff30;
+  margin: 0 2vw;
+}
+.meter i {
+  display: block;
+  background: var(--mint);
+  width: 100%;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+.kicker {
+  margin-bottom: 3svh;
+  color: var(--tone);
+  letter-spacing: 0.02em;
+}
+.kicker i {
+  width: 48px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.tags {
+  margin-top: 3svh;
+  gap: 8px;
+}
+.tags span {
+  padding: 7px 12px;
+  border-radius: 24px;
+  border: 1px solid #ffffff38;
+  font-size: 13px;
+}
+.more,
+small {
+  margin-top: 4svh;
+  display: flex;
+  gap: 16px;
+}
+.career h2 {
+  font-size: min(5.4vw, 10svh);
+}
+.details,
+summary {
+  padding: 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff40;
+  font-weight: 750;
+  width: 100%;
+  color: #eefbf8;
+}
+.details,
+.skills {
+  margin-top: 4vh;
+}
+[open] summary svg,
+[aria-expanded='true'] svg {
+  transform: rotate(45deg);
+}
+.jobs p,
+details {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #b8caca;
+}
+.jobs p {
+  margin: 6px 0 26px;
+}
+details[open] {
+  padding-bottom: 20px;
+}
+.orbit {
+  left: 4%;
+  height: min(68svh, 45vw);
+  top: 50%;
+  transform: translateY(-50%);
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+.orbit button {
+  white-space: nowrap;
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #07191cb0;
+  padding: 10px 15px;
+  border-radius: 14px;
+  border: 1px solid #76efd282;
+  color: #d5fff7;
+  font-size: clamp(12px, 1.05vw, 18px);
+  font-weight: 750;
+  box-shadow: 0 8px 25px #02071255;
+}
+.orbit:has([aria-pressed='true']) button:not([aria-pressed='true']) {
+  opacity: 0.58;
+}
+.orbit button:hover,
+.orbit button[aria-pressed='true'] {
+  background: var(--mint);
+  color: #0a2023;
+}
+.mail {
+  margin-top: 4vh;
+  font-size: clamp(17px, 2.1vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+.mail svg {
+  width: 19px;
+}
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  border: 1px solid #a8ffe7b8;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0;
+  transition:
+    width 0.2s,
+    height 0.2s,
+    background 0.2s;
+}
+.cursor.hot {
+  width: 48px;
+  height: 48px;
+  background: #abffe920;
+}
+.wipe {
+  z-index: 10;
+  background: var(--tone);
+  transform: translateY(101%);
+}
+@media (max-width: 950px) {
+  :root {
+    --pad: 5vw;
+  }
+  .tools {
+    gap: 14px;
+  }
+  nav {
+    gap: 16px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .contactLink {
+    padding: 10px;
+  }
+  .actions {
+    font-size: 14px;
+  }
+  .cta {
+    padding: 15px 19px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --pad: 6vw;
+  }
+  header {
+    height: 68px;
+    background: linear-gradient(#041015e6, transparent);
+  }
+  .brand svg {
+    width: 29px;
+  }
+  .hamb,
+  nav .contactLink {
+    display: flex;
+  }
+  .tools .contactLink,
+  nav,
+  .cursor {
+    display: none;
+  }
+  nav.open {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 62px 4vw auto;
+    transform: none;
+    background: #0b1b22;
+    padding: 24px;
+    gap: 22px;
+    border: 1px solid #ffffff32;
+    border-radius: 20px;
+  }
+  .tools {
+    gap: 20px;
+  }
+  footer {
+    height: 6svh;
+    font-size: 11px;
+    min-height: 40px;
+  }
+  section,
+  #home,
+  #contact {
+    align-items: start;
+    min-height: 100svh;
+    padding: 12svh var(--pad) 45svh;
+  }
+  #home {
+    padding-top: max(85px, 12svh);
+    padding-bottom: 44svh;
+  }
+  .copy,
+  #home .copy,
+  section:nth-child(even) .copy {
+    width: 100%;
+    padding: 0;
+  }
+  h1 {
+    font-size: min(17.5vw, 10svh);
+    margin: 2.3svh 0 1.7svh;
+  }
+  h2,
+  .career h2 {
+    font-size: clamp(38px, 11vw, 76px);
+  }
+  .kicker,
+  .available {
+    font-size: 12px;
+    margin-bottom: 1.5svh;
+  }
+  .role {
+    font-size: clamp(18px, 5.4vw, 25px);
+  }
+  .actions {
+    margin-top: 2.7svh;
+    gap: 19px;
+    font-size: 13px;
+  }
+  .cta {
+    padding: 13px 19px;
+    gap: 13px;
+  }
+  .drag,
+  .orbit {
+    top: auto;
+    transform: none;
+    bottom: 6svh;
+    height: 37svh;
+    width: 88%;
+    left: 6%;
+  }
+  .drag span {
+    font-size: 11px;
+  }
+  p,
+  .tags,
+  .more,
+  .mail,
+  .skills,
+  .details,
+  small {
+    margin-top: 2svh;
+  }
+  .tags span {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+  .orbit button {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .jobs p,
+  details,
+  p {
+    font-size: 14px;
+  }
+  summary,
+  .details {
+    padding: 12px 0;
+  }
+}
+@media (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
+#testops {
+  --tone: #77ecff;
+}
+#hamlet {
+  --tone: #cff58e;
+}
+#hoka {
+  --tone: #79e9ff;
+}
+#music-together {
+  --tone: #ffabd5;
+}
+#genflow {
+  --tone: #cebbff;
+}
+#contact .copy {
+  --tone: #83ffdf;
+}
+.drag span {
+  border-radius: 30px;
+  background: #06111266;
+  padding: 5px 12px;
+  color: white;
+}
+@media (max-height: 640px) and (min-width: 761px) {
+  header {
+    height: 60px;
+  }
+  footer {
+    min-height: 36px;
+  }
+  .actions,
+  .tags,
+  .more {
+    margin-top: 18px;
+  }
+  .project h2 {
+    font-size: min(6.6vw, 11svh);
+  }
+}
+@media (max-width: 760px) {
+  #skills {
+    padding-top: max(70px, 9svh);
+    padding-bottom: 45svh;
+  }
+  #skills summary {
+    padding: 9px 0;
+  }
+  #skills details {
+    line-height: 1.48;
+  }
+  #skills details[open] {
+    padding-bottom: 12px;
+  }
+  #skills .skills {
+    margin-top: 12px;
+  }
+  .orbit {
+    bottom: 7svh;
+    height: 34svh;
+  }
+  .orbit button {
+    min-height: 32px;
+  }
+}

@@ -244,5 +244,10 @@
       </div>
     </div>
   </dialog>
+<script>
+if (new URLSearchParams(location.search).get('from') === 'v3') {
+  document.querySelectorAll('a[href="/#work"]').forEach(a => a.href = '/v3/#hamlet')
+}
+</script>
 </body>
 </html>
