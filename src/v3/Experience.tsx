@@ -98,7 +98,7 @@ export default function Experience() {
         ? 'work'
         : active <= 8
           ? 'experience'
-          : active === 9
+          : active <= 10
             ? 'skills'
             : 'contact'
   const link = (k: (typeof nav)[number]) => (
@@ -261,7 +261,9 @@ export default function Experience() {
             <div className="skills">
               {SKILLS.map((g, i) =>
                 g.id === 'ai-assisted' ? (
-                  <AgentWorkflow key={g.id} />
+                  <a className="flow-link" href="#ai-workflow" key={g.id}>
+                    AI Workflow <ArrowDown size={18} />
+                  </a>
                 ) : (
                   <details key={g.id} open={expanded && !i && location.hash !== '#ai-workflow'}>
                     <summary>
@@ -286,6 +288,7 @@ export default function Experience() {
             ))}
           </div>
         </section>
+        <AgentWorkflow paused={paused} active={active === 10} />
         <section id="contact">
           <div className="copy">
             <div className="kicker">
@@ -328,7 +331,7 @@ export default function Experience() {
       <footer>
         <a
           href={
-            active === 10
+            active === 11
               ? '#home'
               : '#' +
                 [
@@ -341,12 +344,13 @@ export default function Experience() {
                   EXPERIENCE[1].id,
                   EXPERIENCE[2].id,
                   'skills',
+                  'ai-workflow',
                   'contact',
                 ][active]
           }
         >
-          {active === 10 ? <ArrowUp /> : <ArrowDown />}
-          {active === 10 ? t.footer.backToTop : c[1]}
+          {active === 11 ? <ArrowUp /> : <ArrowDown />}
+          {active === 11 ? t.footer.backToTop : c[1]}
         </a>
         <div className="meter">
           <i />

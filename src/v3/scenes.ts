@@ -5,8 +5,8 @@ import { ease } from './journey'
 export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
   const { scene, group, part, ball, box, disk, paint, rubber, edge, shine, led, map } = m
   const studio = group(scene)
-  const sets = Array.from({ length: 11 }, () => group(studio))
-  const [home, test, land, sea, record, graph, , , , skills, contact] = sets
+  const sets = Array.from({ length: 12 }, () => group(studio))
+  const [home, test, land, sea, record, graph, , , , skills, , contact] = sets
   const mat = (color: string) => new T.MeshStandardMaterial({ color, roughness: 0.48 })
   const light = (color: string, opacity = 1) =>
     new T.MeshBasicMaterial({
@@ -261,7 +261,7 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
       })
     }
     skills.rotation.z = t * 0.13
-    flap.rotation.x = -2.86 * ease((step - 9.58) / 0.4)
+    flap.rotation.x = -2.86 * ease((step - 10.58) / 0.4)
     letter.visible = launch < 0 || launch > 1.6
     const path = (o: T.Object3D, u: number) => {
       o.visible = u >= 0 && u < 1.25

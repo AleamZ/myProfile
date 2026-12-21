@@ -16,6 +16,7 @@ const colors = [
   '#82ffe5',
   '#ffbf82',
   '#74f8d8',
+  '#55b7eb',
   '#67f7db',
 ]
 export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) {
@@ -156,13 +157,13 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       f = step % 1,
       cross = Math.sin(f * Math.PI) ** 2
     const a = Math.floor(step),
-      b = Math.min(a + 1, 10),
+      b = Math.min(a + 1, 11),
       mobile = w <= 760
     const approach = (idx: number) => ease(1 - Math.abs(idx - step))
     const start = approach(0),
-      end = approach(10),
+      end = approach(11),
       skill = approach(9)
-    const side = (a % 2 === 0 ? 1 : -1) * (1 - 2 * f)
+    const side = (a % 2 === 0 ? 1 : -1) * (a === 10 ? 1 : 1 - 2 * f)
     const target = s.look >= 0 ? s.look : s.focus
     const angle = (target * Math.PI) / 3 + s.angle
     const watch = i === 9 && target >= 0
@@ -190,8 +191,8 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     stage.position.set(x, y, 0)
     stage.scale.setScalar(unit)
     // The robot recedes when changing lanes. Each tableau can settle at a different height.
-    const sizes = [1.07, 0.68, 0.51, 0.57, 0.51, 0.57, 0.75, 0.75, 0.75, 0.62, 0.76]
-    const lifts = [0.04, 0.84, 1.05, 0, 1.34, 0.12, 0, 0, 0, 0, -0.12]
+    const sizes = [1.07, 0.68, 0.51, 0.57, 0.51, 0.57, 0.75, 0.75, 0.75, 0.62, 0, 0.76]
+    const lifts = [0.04, 0.84, 1.05, 0, 1.34, 0.12, 0, 0, 0, 0, 0, -0.12]
     const size = unit * blend(sizes[a], sizes[b], f) * (1 - (mobile ? 1 : 0.54) * cross)
     const float = (s.still ? 0 : Math.sin(t * 1.85) * 0.071) * (1 - end)
     root.position.set(x, y + unit * (blend(lifts[a], lifts[b], f) + float), 0)
