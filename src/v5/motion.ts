@@ -1,8 +1,8 @@
-import { passage } from './passage'
+import { flightChapter, passage } from './passage'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { chapter, clamp, ease, sceneProgress } from '../v3/journey'
+import { clamp, ease, sceneProgress } from '../v3/journey'
 
 gsap.registerPlugin(ScrollTrigger)
 export type Settings = {
@@ -277,8 +277,11 @@ export function motion(
     height = 0,
     ow = 0,
     oh = 0
+  let ends: number[] = []
+  let previousY = scrollY
   function measure() {
     tops = sections.map((el) => el.offsetTop)
+    ends = sections.map((el, i) => tops[i] + el.offsetHeight)
     width = root.clientWidth
     height = innerHeight
     ow = orbit.offsetWidth
@@ -295,7 +298,10 @@ export function motion(
   let release: (() => void) | undefined,
     disposed = false
   root.classList.remove('no-gl')
-  const fail = () => root.classList.add('no-gl')
+  const fail = () => {
+    root.classList.add('no-gl')
+    measure()
+  }
   if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) fail()
   else
     import('./world')
@@ -312,7 +318,12 @@ export function motion(
   function tick(time: number) {
     const prefs = settings.current
     if (still !== prefs.still) {
+      const index = Math.max(0, last)
+      const offset = previousY - tops[index]
+      const inFlight = signal.step > 6 && signal.step < 8 && !Number.isInteger(signal.step)
       still = prefs.still
+      measure()
+      lenis.scrollTo(tops[index] + (inFlight ? 0 : offset), { immediate: true, force: true })
       lenis.options.smoothWheel = !still
       if (still) {
         ctx.revert()
@@ -327,7 +338,8 @@ export function motion(
     lenis.raf(time * 1000)
     const h = height,
       y = scrollY
-    const raw = chapter(y, h, tops)
+    previousY = y
+    const raw = flightChapter(y, h, tops, ends)
     const progress = Math.max(0, raw - 1)
     signal.workspace = still ? Number(Math.round(raw) === 1) : clamp(1 - Math.abs(raw - 1))
     const scene = sceneProgress(progress)
@@ -335,9 +347,9 @@ export function motion(
     signal.education = still ? Math.round(scene.education) : scene.education
     signal.arrival = progress > 8 && progress < 9 ? Math.sin((progress - 8) * Math.PI) ** 2 : 0
     signal.progress = still ? Math.round(progress) : progress
-    signal.bases = tops.map((top, n) => {
+    signal.bases = ends.map((end, n) => {
       if (width > 760) return n === 0 ? -0.12 : 0
-      const end = tops[n + 1] ?? top + h
+
       return Math.max(-3.4, Math.min(2.9, 8 * (0.5 - (end - y) / h + (n === 11 ? 0.24 : 0.25))))
     })
     const homeY = signal.bases.shift()!

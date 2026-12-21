@@ -454,3 +454,8 @@ dialog::backdrop {
 .in-transit [data-version='5'] .career:not(:focus-within) .copy {
   pointer-events: none;
 }
+
+/* Reserve travel distance only for the two WebGL flights. */
+html:not(.no-gl) [data-version='5']:not(.still) .career + .career {
+  margin-top: 140svh;
+}

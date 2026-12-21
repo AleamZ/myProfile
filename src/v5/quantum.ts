@@ -93,7 +93,7 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     uniforms.clock.value = time
     uniforms.dive.value = passage(step)
     uniforms.fade.value = intensity
-    uniforms.travel.value = (k + f - Math.sin(2 * Math.PI * f) / (2 * Math.PI)) * 29
+    uniforms.travel.value = (k + f - (0.35 * Math.sin(2 * Math.PI * f)) / (2 * Math.PI)) * 29
     uniforms.source.value.copy(palette[k]).lerp(palette[k + 1], ease((f - 0.28) / 0.65))
     uniforms.destination.value.copy(palette[k]).lerp(palette[k + 1], ease(f / 0.62))
   }
