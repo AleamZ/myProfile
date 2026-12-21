@@ -34,6 +34,7 @@ afterEach(() => {
 
 it.each([
   [1440, 900],
+  [3440, 1440],
   [390, 844],
 ])(
   'runs the full Three scene in both directions at %i x %i',
@@ -113,7 +114,11 @@ it.each([
       const [stage, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
       const robot = stage.children.find((child) => child instanceof T.Group)!
       const tunnel = stage.getObjectByName('Quantum passage')!
-      if (p === 6.5 || p === 7.5) {
+      if ([6.4, 6.5, 6.6, 7.4, 7.5, 7.6].some((v) => Math.abs(v - p) < 0.001)) {
+        const material = (tunnel as T.Mesh<T.PlaneGeometry, T.ShaderMaterial>).material
+        expect(material.uniforms.dive.value).toBe(1)
+        expect(camera.position.z).toBeLessThan(6)
+        expect(Math.abs(robot.position.clone().project(camera).x)).toBeLessThan(0.23)
         expect(tunnel.visible).toBe(true)
         expect(robot.position.z).toBeLessThan(-8)
       }

@@ -1,3 +1,4 @@
+import { passage } from './passage'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -342,6 +343,9 @@ export function motion(
     const homeY = signal.bases.shift()!
     if (raw < 1) signal.bases[0] = homeY + (signal.bases[0] - homeY) * raw
     if (still) signal.step = Math.round(signal.step)
+    const dive = root.classList.contains('no-gl') ? 0 : passage(signal.step)
+    root.style.setProperty('--flight', String(dive))
+    root.classList.toggle('in-transit', dive > 0.94)
     const i = Math.round(raw)
     const inRange = Math.abs(progress - 11) < 0.21
     if (inRange !== transmitting) {
@@ -386,6 +390,8 @@ export function motion(
   tick(0)
   gsap.ticker.add(tick)
   return () => {
+    root.style.removeProperty('--flight')
+    root.classList.remove('in-transit')
     disposed = true
     abort.abort()
     observer.disconnect()

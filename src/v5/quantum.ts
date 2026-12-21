@@ -1,11 +1,6 @@
 import * as T from 'three'
 import { ease } from '../v3/journey'
-
-// Tie both legs of the passage to scroll, so reversing scroll retraces the flight.
-export function passage(step: number) {
-  if (step <= 6 || step >= 8) return 0
-  return Math.sin(Math.PI * (step - 6)) ** 2
-}
+import { passage } from './passage'
 
 export function quantumTunnel(parent: T.Group, low: boolean) {
   const uniforms = {
@@ -29,7 +24,9 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
    void main(){
     vec3 center=modelViewMatrix[3].xyz;
     float unit=length(modelViewMatrix[0].xyz);
-    float z=mix(-23.,11.,uv.y);
+    // Extend the mouth to just behind the near plane, including ultrawide corners.
+    float front=-center.z-.22;
+    float z=mix(-23.,front,uv.y);
     float angle=uv.x*6.2831853;
     float bend=z*.28+clock*.37+travel*.09;
     float radius=(2.83+.13*sin(angle*3.+bend)+.08*cos(angle*5.-1.5*bend));
@@ -38,7 +35,7 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     ring+=vec2(cos(bend),sin(bend))*.38*smoothstep(0.,14.,-z);
     // Keep the vanishing point on the robot's side of the screen.
     vec3 view=center*(1.+z/center.z);
-    view.xy+=ring*mix(unit,1.04,dive);
+    view.xy+=ring*mix(unit,1.08,dive);
     gl_Position=projectionMatrix*vec4(view,1.);
     tunnelUV=vec2(uv.x,z);
    }`,
@@ -71,7 +68,11 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     vec3 hue=mix(source,destination,clamp(.13-z*.042+dive*.27,0.,1.));
     vec3 col=hue*(edge*1.65+haze*.19+strands*.37+gate*1.3+.025+core*.28);
     col+=mix(hue,vec3(1.),.64)*(particles*(1.8+dive*4.)+edge*.3+gate*.42);
-    float mask=smoothstep(-23.,-19.,z)*(1.-smoothstep(mix(-1.,5.,dive),mix(2.,10.,dive),z));
+    float wall=smoothstep(-9.,6.,z);
+    float filaments=beam(spiral*42.+.1*sin(track*.6),.018);
+    col+=dive*hue*(.055+wall*(.13+filaments*.6+haze*.5));
+    col+=dive*vec3(.64,.87,1.)*pow(core,4.)*.75;
+    float mask=smoothstep(-23.,-21.,z)*(1.-smoothstep(-1.+13.*dive,2.+13.*dive,z));
     gl_FragColor=vec4(col,fade*mask);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -92,7 +93,7 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     uniforms.clock.value = time
     uniforms.dive.value = passage(step)
     uniforms.fade.value = intensity
-    uniforms.travel.value = (k + f - Math.sin(2 * Math.PI * f) / (2 * Math.PI)) * 21
+    uniforms.travel.value = (k + f - Math.sin(2 * Math.PI * f) / (2 * Math.PI)) * 29
     uniforms.source.value.copy(palette[k]).lerp(palette[k + 1], ease((f - 0.28) / 0.65))
     uniforms.destination.value.copy(palette[k]).lerp(palette[k + 1], ease(f / 0.62))
   }

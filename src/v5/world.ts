@@ -1,4 +1,4 @@
-import { passage } from './quantum'
+import { passage } from './passage'
 import { buildLogo } from './logos'
 import { desk } from './desk'
 import { anchor, fly, idlePose, settle } from '../v4/flight'
@@ -248,10 +248,12 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const leg = Math.min(12, Math.floor(p)),
       fraction = p - leg
     const base = blend(s.bases[leg], s.bases[leg + 1], ease(fraction))
-    const x = mobile
+    const lane = mobile
       ? width * 0.09 * side * (1 - start) * (1 - skill) * (1 - s.education)
       : width * (0.24 + 0.012 * start) * side
     const dive = passage(step)
+    const x = lane * (1 - dive)
+    const arc = Math.sin((step - 6) * Math.PI * 2) * dive
     const y = base * (1 - dive)
     const contact = end * (1 - space)
     if (!s.still) orbitPhase += dt * 0.37 * space
@@ -285,23 +287,23 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     route.size = blend(blend(route.size, 0.399 * unit, deskMix), 0.215 * unit, skill)
     route.z = blend(route.z, 0.72 * unit, deskMix)
     if (dive > 0) {
-      route.x = blend(route.x, x, dive)
-      route.y = blend(route.y, y, dive)
-      route.z = blend(route.z, -8.5, dive)
-      route.size *= 1 - 0.38 * dive
+      route.x = blend(route.x, x + arc * 0.52 * unit, dive)
+      route.y = blend(route.y, y - 0.56 * unit, dive)
+      route.z = blend(route.z, -9.5 + arc * 0.65, dive)
+      route.size *= 1 - 0.1 * dive
     }
     const direction = Math.tanh(speed * 2.8)
     const tracking = route.arch * direction
     const bank = route.lean * direction
-    const lens = 1.36 * zoom + 0.57 * route.arch + 0.4 * contact + dive * 1.38
+    const lens = 1.36 * zoom + 0.57 * route.arch + 0.4 * contact + dive * 8.3 - arc * 0.65
     camera.position.set(
       yaw * 0.4 + route.x * 0.055 * route.arch,
       -pitch * 0.38 + route.arch * 0.19,
       cameraZ - lens,
     )
     camera.lookAt(route.x * 0.044 * route.arch, route.y * 0.055 * route.arch, 0)
-    camera.rotateZ(-bank * 0.033 + dive * 0.12)
-    stage.position.set(x, y, 0)
+    camera.rotateZ(-bank * 0.033 + arc * 0.13)
+    stage.position.set(x, y, -6 * dive)
     stage.scale.setScalar(unit * (1 - deskMix) * (1 - s.education * 0.98) * (1 - space))
     stage.visible = deskMix < 0.998 && s.education < 0.995 && space < 0.998
     const floating = s.still ? 0 : Math.sin(t * 1.85) * 0.062
@@ -311,7 +313,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     turn = blend(turn, (-side * 0.31 + yaw * 0.48) * (1 - space) + ai * 0.68 + bank * 0.77, k)
     root.rotation.set(
       0.04 * Math.sin(t * 1.2) + tracking * 0.42 - 0.09 * bounce,
-      turn + spin + dive * Math.PI,
+      turn * (1 - dive) + spin + dive * Math.PI - arc * 0.16,
       0.075 * side - 0.47 * bank + 0.033 * Math.cos(t) + space * 0.32 * Math.cos(orbitPhase),
     )
     head.rotation.set(

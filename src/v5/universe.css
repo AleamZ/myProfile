@@ -443,3 +443,14 @@ dialog::backdrop {
   background: none;
   color: inherit;
 }
+
+/* Keep the view clear during flight, while allowing keyboard navigation. */
+[data-version='5'] .career:not(:focus-within) {
+  opacity: calc(1 - var(--flight, 0));
+}
+[data-version='5'] :is(header, footer):not(:hover, :focus-within, :has(.open)) {
+  opacity: calc(1 - 0.95 * var(--flight, 0));
+}
+.in-transit [data-version='5'] .career:not(:focus-within) .copy {
+  pointer-events: none;
+}
