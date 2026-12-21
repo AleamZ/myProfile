@@ -1,0 +1,113 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import * as T from 'three'
+import { world } from './world'
+import { sceneProgress } from '../v3/journey'
+import type { Signal } from './motion'
+
+const rendered = vi.hoisted(() => vi.fn())
+vi.mock('three', async (importOriginal) => {
+  const original = await importOriginal<typeof import('three')>()
+  return {
+    ...original,
+    WebGLRenderer: class {
+      extensions = { has: () => false }
+      setPixelRatio() {}
+      setSize() {}
+      render = rendered
+      dispose() {}
+    },
+    PMREMGenerator: class {
+      fromScene() {
+        return { texture: null, dispose() {} }
+      }
+      dispose() {}
+    },
+  }
+})
+vi.mock('./gameModels', () => ({ gameModels: () => ({ version: 0, update() {}, dispose() {} }) }))
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  rendered.mockClear()
+})
+
+it.each([
+  [1440, 900],
+  [390, 844],
+])(
+  'runs the full Three scene in both directions at %i x %i',
+  (width, height) => {
+    let next: FrameRequestCallback = () => {}
+    vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
+      next = fn
+      return 1
+    })
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      createRadialGradient: () => ({ addColorStop() {} }),
+      fillRect() {},
+    } as unknown as CanvasRenderingContext2D)
+    const canvas = document.createElement('canvas')
+    Object.defineProperties(canvas, {
+      clientWidth: { value: width },
+      clientHeight: { value: height },
+    })
+    const panel = document.createElement('div')
+    panel.getBoundingClientRect = () => new DOMRect(20, 100, Math.min(500, width - 40), 360)
+    const signal: Signal = {
+      step: 0,
+      education: 0,
+      arrival: 0,
+      progress: 0,
+      bases: Array(14).fill(width < 761 ? -2 : 0),
+      activity: 0,
+      project: false,
+      planet: panel,
+      board: panel,
+      depth: 0.5,
+      x: 0,
+      y: 0,
+      spin: 0,
+      wave: 0,
+      launch: 0,
+      zoom: false,
+      focus: -1,
+      look: -1,
+      offset: 0.5,
+      still: false,
+      angle: 0,
+      tiles: Array(6).fill(panel),
+    }
+    const dispose = world(canvas, signal, () => {
+      throw Error('lost context')
+    })
+    let now = 100
+    for (let j = 0; j <= 260; j++) {
+      const p = 13 - Math.abs(130 - j) / 10
+      const scene = sceneProgress(p)
+      Object.assign(signal, {
+        progress: p,
+        step: scene.step,
+        education: scene.education,
+        activity: j,
+      })
+      next((now += 50))
+      const [stage, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
+      const robot = stage.children.find((child) => child instanceof T.Group)!
+      expect(robot.visible).toBe(true)
+      expect(robot.scale.x).toBeGreaterThan(0)
+      const center = robot.position.clone().project(camera)
+      expect(Math.abs(center.x)).toBeLessThan(1)
+      expect(Math.abs(center.y)).toBeLessThan(1)
+    }
+    dispose()
+  },
+  25000,
+)

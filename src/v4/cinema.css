@@ -1,0 +1,61 @@
+[data-version='4'] footer a:last-child {
+  border: 1px solid #a4ffe048;
+  border-radius: 2em;
+  padding: 6px 13px;
+  color: #a2ffdf;
+  background: #03191fa6;
+}
+[data-version='4'] .project .copy {
+  --tone: var(--mint);
+}
+[data-version='4'] .project .kicker i {
+  transform-origin: left;
+  transition: transform 0.55s ease;
+}
+[data-version='4'] .project .copy:hover .kicker i {
+  transform: scaleX(0.65);
+}
+[data-version='4'] .flow-board:after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  left: 18%;
+  width: 27%;
+  height: 1px;
+  pointer-events: none;
+  transform-origin: left;
+  transform: rotate(5deg);
+  background: linear-gradient(90deg, transparent, #7af8cf66, transparent);
+}
+[data-version='4']:not(.still) .flow-board:after {
+  animation: transmit 1.55s infinite ease-out;
+}
+@keyframes transmit {
+  from {
+    opacity: 0;
+    scale: 0.25 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1 1;
+  }
+}
+[data-version='4'] .atlas-stage {
+  isolation: isolate;
+}
+[data-version='4'] .available:after {
+  content: 'V4';
+  color: #9efee0;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  border-left: 1px solid #90afae66;
+  padding-left: 10px;
+}
+@media (max-width: 760px) {
+  [data-version='4'] footer a:last-child {
+    padding: 4px 9px;
+  }
+}

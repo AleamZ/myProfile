@@ -32,6 +32,9 @@ const labels = {
   ko: ['스튜디오 살펴보기', '제품 기능 미리보기', '데이터베이스', '보고서', '보안', '배포'],
 }
 
+const fromPortfolio = new URLSearchParams(location.search).get('from')
+const portfolioLink = fromPortfolio === 'v4' || fromPortfolio === 'v3' ? '/' + fromPortfolio + '/#testops' : '/#work'
+
 export default function TestOps() {
   const { lang: locale, setLang } = useLang()
   const ctx = { locale }
@@ -77,7 +80,7 @@ export default function TestOps() {
               </option>
             ))}
           </select>
-          <a className="btn btn-secondary" href={new URLSearchParams(location.search).get('from') === 'v3' ? '/v3/#testops' : '/#work'}>
+          <a className="btn btn-secondary" href={portfolioLink}>
             ← AleamZ
           </a>
         </div>
@@ -140,7 +143,7 @@ export default function TestOps() {
       </main>
       <footer className="site-footer">
         <div className="container product-nav">
-          <a href={new URLSearchParams(location.search).get('from') === 'v3' ? '/v3/#testops' : '/#work'}>← AleamZ Portfolio</a>
+          <a href={portfolioLink}>← AleamZ Portfolio</a>
           <a href="#intro">SMEW TestOps ↑</a>
         </div>
       </footer>

@@ -1,0 +1,352 @@
+import Lenis from 'lenis'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { chapter, clamp, ease, sceneProgress } from '../v3/journey'
+
+gsap.registerPlugin(ScrollTrigger)
+export type Signal = {
+  progress: number
+  bases: number[]
+  activity: number
+  project: boolean
+  board: HTMLElement
+  planet: HTMLElement
+  step: number
+  education: number
+  arrival: number
+  depth: number
+  x: number
+  y: number
+  spin: number
+  wave: number
+  launch: number
+  zoom: boolean
+  focus: number
+  look: number
+  offset: number
+  still: boolean
+  angle: number
+  tiles: HTMLElement[]
+}
+export function motion(
+  canvas: HTMLCanvasElement,
+  still: boolean,
+  active: (i: number) => void,
+  activateAI: (on: boolean) => void,
+) {
+  const root = document.documentElement,
+    qs = (s: string) => document.querySelector<HTMLElement>(s)!
+  const sections = Array.from(document.querySelectorAll('section'))
+  const drag = qs('.drag'),
+    orbit = qs('.orbit'),
+    buttons = Array.from(orbit.querySelectorAll('button'))
+  const cursor = qs('.cursor'),
+    wipe = qs('.wipe')
+  const signal: Signal = {
+    progress: 0,
+    bases: [],
+    activity: 0,
+    project: false,
+    board: qs('.flow-board'),
+    planet: qs('.atlas-stage'),
+    step: 0,
+    education: 0,
+    arrival: 0,
+    depth: 0,
+    x: 0,
+    y: 0,
+    spin: 0,
+    wave: 0,
+    launch: 0,
+    zoom: false,
+    focus: -1,
+    look: -1,
+    offset: 0,
+    still,
+    angle: 0,
+    tiles: buttons,
+  }
+  const abort = new AbortController(),
+    opt = { signal: abort.signal }
+  qs('.edu-track').addEventListener(
+    'click',
+    () => {
+      signal.wave++
+    },
+    opt,
+  )
+  for (const name of ['keydown', 'pointerdown', 'pointermove', 'scroll']) {
+    window.addEventListener(
+      name,
+      () => {
+        signal.activity++
+      },
+      opt,
+    )
+  }
+  for (const project of document.querySelectorAll('.project .copy')) {
+    for (const event of ['pointerenter', 'focusin'])
+      project.addEventListener(
+        event,
+        () => {
+          signal.project = true
+        },
+        opt,
+      )
+    for (const event of ['pointerleave', 'focusout'])
+      project.addEventListener(
+        event,
+        () => {
+          signal.project = false
+        },
+        opt,
+      )
+  }
+  const lenis = still ? null : new Lenis({ lerp: 0.095, anchors: true, allowNestedScroll: true })
+  lenis?.on('scroll', ScrollTrigger.update)
+  const ctx = gsap.context(() => {
+    if (still) return
+    if (scrollY < 20)
+      gsap.from('h1 b', {
+        yPercent: 110,
+        stagger: 0.13,
+        duration: 1.1,
+        ease: 'power4.out',
+        delay: 0.12,
+      })
+    sections.forEach((s, i) => {
+      const el = s.querySelector('.copy')
+      if (i)
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 65 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: 'power2.out',
+            immediateRender: false,
+            scrollTrigger: { trigger: s, start: 'top 88%', end: 'top 32%', scrub: true },
+          },
+        )
+      if (i < sections.length - 1)
+        gsap.fromTo(
+          el,
+          { filter: 'blur(0px)', translateX: 0 },
+          {
+            filter: 'blur(6px)',
+            translateX: i % 2 ? 60 : -60,
+            immediateRender: false,
+            scrollTrigger: { trigger: s, start: 'bottom 52%', end: 'bottom 5%', scrub: true },
+          },
+        )
+    })
+  })
+  let start = 0,
+    origin = 0,
+    down = false,
+    moved = false
+  drag.addEventListener(
+    'pointerdown',
+    (e) => {
+      start = e.clientX
+      origin = signal.spin
+      down = true
+      moved = false
+      drag.setPointerCapture(e.pointerId)
+    },
+    opt,
+  )
+  drag.addEventListener('lostpointercapture', () => (down = false), opt)
+  drag.addEventListener(
+    'click',
+    () => {
+      if (!moved) signal.wave++
+    },
+    opt,
+  )
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (down) {
+        signal.spin = origin + (e.clientX - start) * 0.014
+        moved ||= Math.abs(e.clientX - start) > 3
+      }
+      signal.x = e.clientX / innerWidth - 0.5
+      signal.y = e.clientY / innerHeight - 0.5
+      if (still || e.pointerType !== 'mouse') return
+      const hot = (e.target as Element).closest('button,a,select,summary')
+      cursor.classList.toggle('hot', !!hot)
+      cursor.style.opacity = '1'
+      cursor.style.transform =
+        'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0) translate(-50%,-50%)'
+    },
+    opt,
+  )
+  document.addEventListener('pointerleave', () => (cursor.style.opacity = '0'), opt)
+  document.querySelectorAll<HTMLElement>('.cta,.contactLink').forEach((a) => {
+    if (still) return
+    a.addEventListener(
+      'pointermove',
+      (e) => {
+        const r = a.getBoundingClientRect()
+        gsap.to(a, {
+          x: (e.clientX - r.left - r.width / 2) * 0.19,
+          y: (e.clientY - r.top - r.height / 2) * 0.28,
+          overwrite: true,
+          duration: 0.3,
+        })
+      },
+      opt,
+    )
+    a.addEventListener(
+      'pointerleave',
+      () => gsap.to(a, { x: 0, y: 0, overwrite: true, duration: 0.5, ease: 'elastic.out(1,.5)' }),
+      opt,
+    )
+  })
+  const reset = () => {
+    gsap.set(wipe, { yPercent: 101, y: 0 })
+    wipe.style.pointerEvents = 'none'
+  }
+  window.addEventListener('pageshow', reset, opt)
+  document.addEventListener(
+    'click',
+    (e) => {
+      const a = (e.target as Element).closest('a')
+      if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      if (a.protocol === 'mailto:') {
+        e.preventDefault()
+        signal.launch++
+        window.setTimeout(() => (location.href = a.href), 850)
+      } else if (a.classList.contains('launch')) {
+        e.preventDefault()
+        wipe.style.pointerEvents = 'all'
+        gsap.fromTo(
+          wipe,
+          { yPercent: 101, y: 0 },
+          {
+            yPercent: 0,
+            duration: 0.52,
+            ease: 'power3.inOut',
+            onComplete: () => location.assign(a.href),
+          },
+        )
+      }
+    },
+    opt,
+  )
+  let transmitting = false
+  let phase = 0,
+    previous = 0
+  let tops: number[] = [],
+    last = -1,
+    width = 0,
+    height = 0,
+    ow = 0,
+    oh = 0
+  function measure() {
+    tops = sections.map((el) => el.offsetTop)
+    width = root.clientWidth
+    height = innerHeight
+    ow = orbit.offsetWidth
+    oh = orbit.offsetHeight
+    lenis?.resize()
+    ScrollTrigger.refresh()
+  }
+  const observer = new ResizeObserver(measure)
+  sections.forEach((s) => observer.observe(s))
+  window.addEventListener('resize', measure, opt)
+  measure()
+  if (location.hash && scrollY < 2)
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  let release: (() => void) | undefined,
+    disposed = false
+  root.classList.remove('no-gl')
+  const fail = () => root.classList.add('no-gl')
+  if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) fail()
+  else
+    import('./world')
+      .then(({ world }) => {
+        if (!disposed) release = world(canvas, signal, fail)
+      })
+      .catch((err) => {
+        console.error(err)
+        fail()
+      })
+  const focus = buttons.map(() => 0)
+  function tick(time: number) {
+    lenis?.raf(time * 1000)
+    const h = height,
+      y = scrollY
+    const progress = chapter(y, h, tops)
+    const scene = sceneProgress(progress)
+    signal.step = scene.step
+    signal.education = still ? Math.round(scene.education) : scene.education
+    signal.arrival = progress > 8 && progress < 9 ? Math.sin((progress - 8) * Math.PI) ** 2 : 0
+    signal.progress = still ? Math.round(progress) : progress
+    signal.bases = tops.map((top, n) => {
+      if (width > 760) return n === 0 ? -0.12 : 0
+      const end = tops[n + 1] ?? top + h
+      return Math.max(-3.4, Math.min(2.9, 8 * (0.5 - (end - y) / h + (n === 10 ? 0.24 : 0.25))))
+    })
+    if (still) signal.step = Math.round(signal.step)
+    const i = Math.round(progress)
+    const inRange = Math.abs(progress - 11) < 0.21
+    if (inRange !== transmitting) {
+      transmitting = inRange
+      activateAI(inRange)
+    }
+    const current = sections[i]
+    const next = tops[i + 1] ?? document.body.scrollHeight
+    signal.depth = clamp((y + h / 2 - tops[i]) / (next - tops[i]))
+    signal.offset = width <= 760 ? (next - y) / h - (i === 10 ? 0.24 : 0.25) : 0.5
+    signal.zoom = !!current.querySelector('.details[aria-expanded=true]')
+    if (last !== i) {
+      active(i)
+      last = i
+    }
+    root.style.setProperty('--progress', String(y / Math.max(1, document.body.scrollHeight - h)))
+    const elapsed = Math.min(0.05, time - previous)
+    previous = time
+    if (Math.abs(signal.step - 9) < 1 || time === 0) {
+      signal.focus = buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true')
+      signal.look = buttons.findIndex((b) => b.matches(':hover,:focus-visible'))
+      if (!still && signal.look < 0 && signal.focus < 0) phase += elapsed * 0.19
+      signal.angle = phase
+      buttons.forEach((btn, k) => {
+        const reveal = still ? 1 : ease((1 - Math.abs(signal.step - 9) - 0.42 - k * 0.044) / 0.34)
+        btn.style.visibility = reveal > 0.02 ? 'visible' : 'hidden'
+        const a = (k * Math.PI) / 3 + phase
+        focus[k] += ((signal.focus === k ? 1 : 0) - focus[k]) * (still ? 1 : 0.14)
+        const f = focus[k],
+          x = Math.cos(a) * ow * reveal * (width <= 760 ? 0.35 : 0.375) * (1 - f),
+          z = Math.sin(a) * 75 * (1 - f) + f * 160
+        const dy = Math.sin(a) * oh * reveal * 0.38 * (1 - f) + f * oh * 0.155
+        btn.style.transform =
+          'translate(-50%,-50%) translate3d(' +
+          x +
+          'px,' +
+          dy +
+          'px,' +
+          z +
+          'px) scale(' +
+          (1 + 0.28 * f) * reveal +
+          ')'
+      })
+    }
+  }
+  tick(0)
+  gsap.ticker.add(tick)
+  return () => {
+    disposed = true
+    abort.abort()
+    observer.disconnect()
+    gsap.ticker.remove(tick)
+    release?.()
+    ctx.revert()
+    lenis?.destroy()
+    cursor.style.opacity = '0'
+    gsap.killTweensOf('.cta,.contactLink,.wipe')
+    reset()
+  }
+}
