@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560">
+<defs>
+<radialGradient id="shell" cx=".3" cy=".2" r=".85"><stop stop-color="white"/><stop offset=".55" stop-color="#ecf2ff"/><stop offset=".9" stop-color="#aab7d1"/><stop offset="1" stop-color="#808daa"/></radialGradient>
+<linearGradient id="screen" x2=".32" y2="1"><stop stop-color="#586582"/><stop offset=".34" stop-color="#131a2c"/><stop offset="1" stop-color="#03071a"/></linearGradient>
+<linearGradient id="blue" x2=".3" y2="1"><stop stop-color="#709dff"/><stop offset=".67" stop-color="#244fff"/><stop offset="1" stop-color="#142da5"/></linearGradient>
+<g id="leg"><rect x="-20" y="-5" width="40" height="54" rx="14" fill="#151d38"/><rect x="-34" y="21" width="68" height="68" rx="24" fill="url(#shell)"/><rect x="-39" y="66" width="73" height="23" rx="10" fill="url(#blue)"/></g>
+<g id="arm"><rect x="-22" y="0" width="44" height="105" rx="22" fill="#182137"/><rect x="-28" y="10" width="56" height="58" rx="21" fill="url(#shell)"/><path stroke="#245aff" stroke-width="10" d="M-24 58h48"/><rect x="-22" y="78" width="44" height="39" rx="15" fill="#182137"/><path stroke="url(#shell)" stroke-linecap="round" stroke-width="14" d="M-16 105v18M0 102v24M16 105v18"/></g>
+</defs>
+<g transform="rotate(-7 280 280)">
+<use href="#leg" transform="translate(236 402)rotate(20)"/><use href="#leg" transform="translate(313 402)rotate(-10)"/>
+<use href="#arm" transform="translate(205 306)rotate(25)"/><use href="#arm" transform="translate(356 306)rotate(-72)"/>
+<rect x="200" y="272" width="163" height="156" rx="56" fill="url(#shell)"/>
+<rect x="234" y="250" width="80" height="50" rx="13" fill="#121a34"/>
+<circle cx="259" cy="355" r="28" fill="#12182b"/><circle cx="259" cy="355" r="23" fill="url(#blue)"/><path d="M249 364l8-18m4 18 8-18" stroke="white" stroke-width="6"/>
+<path stroke="#44506a" stroke-width="8" d="M351 90l24-55"/><circle cx="375" cy="35" r="14" fill="url(#blue)"/>
+<rect x="112" y="62" width="314" height="218" rx="95" fill="url(#shell)"/>
+<rect x="110" y="86" width="274" height="174" rx="74" fill="url(#screen)" stroke="#36415e" stroke-width="6"/>
+<path stroke="#80f4ff" fill="none" stroke-width="18" stroke-linecap="round" d="M187 150v32m98-32v32"/><path stroke="#80f4ff" fill="none" stroke-width="6" stroke-linecap="round" d="M222 193q14 19 29 0"/>
+<ellipse cx="416" cy="172" rx="38" ry="61" fill="#151a2f"/><ellipse cx="425" cy="172" rx="36" ry="56" fill="url(#blue)"/><ellipse cx="432" cy="172" rx="24" ry="42" fill="url(#shell)"/><ellipse cx="436" cy="172" rx="16" ry="29" fill="url(#blue)"/>
+</g></svg>

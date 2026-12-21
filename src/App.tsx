@@ -10,7 +10,7 @@ function App() {
       <ThemeProvider>
         <LanguageProvider>
           <SceneProvider>
-            <BrowserRouter>
+            <BrowserRouter basename={location.pathname.startsWith("/classic") ? "/classic" : "/"}>
               <MainRoutes />
             </BrowserRouter>
           </SceneProvider>
