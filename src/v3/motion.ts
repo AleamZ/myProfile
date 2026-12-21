@@ -222,9 +222,11 @@ export function motion(canvas: HTMLCanvasElement, still: boolean, active: (i: nu
     lenis?.raf(time * 1000)
     const h = height,
       y = scrollY
-    signal.step = chapter(y, h, tops)
+    const progress = chapter(y, h, tops)
+    signal.step = Math.min(11, progress)
+    canvas.style.opacity = String(1 - clamp(progress - 11))
     if (still) signal.step = Math.round(signal.step)
-    const i = Math.round(signal.step)
+    const i = Math.round(progress)
     const current = sections[i]
     const next = tops[i + 1] ?? document.body.scrollHeight
     signal.depth = clamp((y + h / 2 - tops[i]) / (next - tops[i]))

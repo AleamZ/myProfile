@@ -1,3 +1,4 @@
+import Atlas from './Atlas'
 import AgentWorkflow from './AgentWorkflow'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -146,7 +147,12 @@ export default function Experience() {
             ))}
           </select>
           {link('contact')}
-          <button className="hamb" aria-label="Menu" aria-expanded={menu} onClick={() => toggle(!menu)}>
+          <button
+            className="hamb"
+            aria-label="Menu"
+            aria-expanded={menu}
+            onClick={() => toggle(!menu)}
+          >
             {menu ? <X /> : <Menu />}
           </button>
         </div>
@@ -327,11 +333,12 @@ export default function Experience() {
             </div>
           </div>
         </section>
+        <Atlas paused={paused} visible={active >= 11} />
       </main>
       <footer>
         <a
           href={
-            active === 11
+            active === 12
               ? '#home'
               : '#' +
                 [
@@ -346,11 +353,12 @@ export default function Experience() {
                   'skills',
                   'ai-workflow',
                   'contact',
+                  'journey',
                 ][active]
           }
         >
-          {active === 11 ? <ArrowUp /> : <ArrowDown />}
-          {active === 11 ? t.footer.backToTop : c[1]}
+          {active === 12 ? <ArrowUp /> : <ArrowDown />}
+          {active === 12 ? t.footer.backToTop : c[1]}
         </a>
         <div className="meter">
           <i />

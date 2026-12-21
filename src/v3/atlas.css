@@ -1,0 +1,225 @@
+#journey {
+  min-height: 100svh;
+  gap: 3vw;
+  padding-block: 12svh;
+  align-items: center;
+  pointer-events: auto;
+  background: radial-gradient(ellipse closest-side at 26% 50%, #105d6559, transparent);
+}
+#journey .copy {
+  width: 43%;
+  padding: 0;
+}
+#journey h2 {
+  font-size: clamp(44px, 5.2vw, 94px);
+  letter-spacing: -0.065em;
+}
+#journey strong {
+  display: block;
+  color: #ffcf77;
+  margin-top: 18px;
+}
+#journey p {
+  font-size: clamp(16px, 1.25vw, 21px);
+  margin-top: 14px;
+}
+.atlas-stage {
+  position: relative;
+  width: min(47vw, 74svh);
+  margin: auto;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+.earth,
+.earth > svg,
+.ocean,
+.ocean:after,
+#journey canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.earth {
+  filter: drop-shadow(0 0 30px #23b8bb22);
+}
+.ocean {
+  clip-path: circle(45.67%);
+  background: radial-gradient(circle at 42% 35%, #104054, #06212e 65%);
+}
+.ocean:after {
+  content: '';
+  background: radial-gradient(
+    circle closest-side at center,
+    transparent 50%,
+    #00152555 78%,
+    #03192099 86%,
+    #42bebf66 90%,
+    #bffff9 91.4%
+  );
+}
+.earth button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: clamp(12px, 3.25cqw, 18px);
+  font-weight: 700;
+  border-radius: 30px;
+  background: #04191ff5;
+  border: 1px solid #9be7e76e;
+  padding: 0.42em 0.77em;
+  pointer-events: auto;
+  min-height: 33px;
+}
+.earth button[aria-pressed='true'] {
+  color: #14212a;
+  background: #ffcf77;
+  border-color: #ffdf97;
+  box-shadow: 0 0 20px #ffbf5340;
+}
+.atlas-zoom {
+  position: absolute;
+  bottom: -4%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  color: var(--mint);
+  white-space: nowrap;
+  padding: 8px;
+}
+.flight {
+  stroke: #fff3bc;
+  fill: none;
+  stroke-dasharray: 5 6;
+  stroke-width: 1.5;
+}
+.atlas-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-variant-numeric: tabular-nums;
+  color: #cee1e4;
+  font-size: 14px;
+  margin-top: 26px;
+}
+.atlas-controls button,
+#journey dialog > button {
+  padding: 11px;
+  border-radius: 50%;
+  border: 1px solid #c6fafa66;
+}
+.album-link {
+  margin-top: 18px;
+  color: var(--mint);
+}
+#journey dialog {
+  color: white;
+  background: #071b23;
+  border: 1px solid #99f6e955;
+  border-radius: 20px;
+  max-width: 95vw;
+}
+#journey dialog::backdrop {
+  background: #010c10ef;
+}
+#journey dialog > button {
+  margin: 0 0 12px auto;
+}
+#journey dialog :is(img, video) {
+  display: block;
+  max-width: 85vw;
+  max-height: 65svh;
+  margin: auto;
+}
+#journey dialog .atlas-controls {
+  justify-content: center;
+}
+#journey[data-still='false'] .flight {
+  animation: flight 3s linear infinite;
+}
+#journey[data-still='false'] .ping {
+  animation: ping 1.7s ease-out infinite;
+}
+#journey[data-still='false'] .atlas-story {
+  animation: arrive 0.4s ease-out;
+}
+#journey[data-still='false']
+  :is(.earth:not(.sphere) canvas, .earth:not(.sphere) path, .earth:not(.sphere) circle) {
+  transition:
+    transform 0.75s ease,
+    d 0.75s ease,
+    cx 0.75s ease,
+    cy 0.75s ease;
+}
+@keyframes flight {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+@keyframes ping {
+  to {
+    r: 23px;
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.1;
+    transform: translateY(10px);
+  }
+}
+@media (max-width: 760px) {
+  #journey {
+    flex-direction: column;
+    justify-content: center;
+    padding: 11svh var(--pad) 10svh;
+    gap: 36px;
+  }
+  #journey .copy {
+    width: 100%;
+  }
+  .atlas-stage {
+    width: min(94vw, 48svh);
+    margin: 0;
+    flex: none;
+  }
+  #journey h2 {
+    font-size: clamp(34px, 9vw, 54px);
+  }
+  #journey .kicker {
+    margin-bottom: 12px;
+    font-size: 12px;
+    gap: 7px;
+  }
+  #journey .kicker i {
+    width: 22px;
+  }
+  #journey strong,
+  #journey p,
+  .atlas-controls {
+    margin-top: 10px;
+  }
+}
+
+#journey .sphere canvas {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  mask-image: radial-gradient(circle closest-side, black 89%, transparent 100%);
+}
+#journey .sphere canvas:active {
+  cursor: grabbing;
+}
+.sphere button[hidden] {
+  display: none;
+}
+.sphere .drag-info {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #abc9ce;
+}
