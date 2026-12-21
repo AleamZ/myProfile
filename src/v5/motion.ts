@@ -382,8 +382,9 @@ export function motion(
     import('./world')
       .then(({ world }) => {
         if (!disposed) {
-          release = world(canvas, signal, fail)
-          onReady?.()
+          release = world(canvas, signal, fail, onReady)
+          // An open case study intentionally suspends the renderer.
+          if (settings.current.busy) onReady?.()
         }
       })
       .catch((err) => {

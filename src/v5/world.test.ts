@@ -101,9 +101,16 @@ it.each([
       angle: 0,
       tiles: Array(11).fill(panel),
     }
-    const dispose = world(canvas, signal, () => {
-      throw Error('lost context')
-    })
+    const firstFrame = vi.fn()
+    const dispose = world(
+      canvas,
+      signal,
+      () => {
+        throw Error('lost context')
+      },
+      firstFrame,
+    )
+    expect(firstFrame).not.toHaveBeenCalled()
     let now = 100
     for (let j = 0; j <= 260; j++) {
       const p = 13 - Math.abs(130 - j) / 10
@@ -117,6 +124,7 @@ it.each([
         activity: j,
       })
       next((now += 50))
+      expect(firstFrame).toHaveBeenCalledTimes(1)
       const [stage, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
       const robot = stage.children.find((child) => child instanceof T.Group)!
       if (p === 4) {

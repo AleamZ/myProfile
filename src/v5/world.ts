@@ -28,7 +28,12 @@ const colors = [
   '#55b7eb',
   '#67f7db',
 ]
-export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) {
+export function world(
+  canvas: HTMLCanvasElement,
+  s: Signal,
+  failed: () => void,
+  firstFrame?: () => void,
+) {
   const m = createMascot(canvas, colors[0], chestEmblem())
   const {
     scene,
@@ -495,6 +500,10 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     })
     if (quality === 2 && post) post.render()
     else renderer.render(scene, camera)
+    if (firstFrame) {
+      firstFrame()
+      firstFrame = undefined
+    }
   }
   const onLoss = () => {
     cancelAnimationFrame(frame)
