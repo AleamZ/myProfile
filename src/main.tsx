@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { LanguageProvider } from './i18n/LanguageProvider'
 
 const root = createRoot(document.getElementById('root')!)
-if (/^\/classic\/?$/.test(location.pathname)) {
+if (/^\/classic(?:\/index\.html)?\/?$/.test(location.pathname)) {
   const font = document.createElement('link')
   font.rel = 'stylesheet'
   font.href =
