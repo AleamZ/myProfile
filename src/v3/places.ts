@@ -80,6 +80,7 @@ export const islands = [
   { name: 'Hoàng Sa', point: [112, 16.5], label: [410, 262] },
   { name: 'Trường Sa', point: [114, 9.5], label: [425, 368] },
 ]
+export const landmarks = [...places, ...islands]
 export const media = import.meta.glob<string>(
   './memories/*/*.{jpg,jpeg,webp,png,avif,mp4,webm,JPG,JPEG,PNG,MP4}',
   { eager: true, query: '?url', import: 'default' },

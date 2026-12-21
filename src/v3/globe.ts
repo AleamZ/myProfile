@@ -1,3 +1,4 @@
+import { globeTarget, idleSpin } from './globeMotion'
 import { placeLabels } from './globeLabels'
 import { wireEarth } from './wireEarth'
 import * as T from 'three'
@@ -135,6 +136,8 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
     last = 0,
     time = 0,
     visible = false
+  const spin = idleSpin()
+  const hovered = new Set<Element>()
   const screen = new T.Vector3()
   function tick(now: number) {
     frame = 0
@@ -142,6 +145,13 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
     if (!paused) time += dt
+    const focused =
+      root.contains(document.activeElement) && document.activeElement?.matches(':focus-visible')
+    const blocked = paused || drag || hovered.size > 0 || !!focused
+    const turn = spin.step(time, dt, blocked, radius)
+    // Advance both angles so stopping has no residual easing from the idle motion.
+    goalLon += turn
+    lon += turn
     const k = paused || drag ? 1 : 1 - Math.exp(-dt * 6)
     lon += T.MathUtils.euclideanModulo(goalLon - lon + 180, 360) * k - 180 * k
     lat += (goalLat - lat) * k
@@ -199,6 +209,18 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
   observer.observe(canvas)
   const controller = new AbortController(),
     opt = { signal: controller.signal }
+  for (const label of [...buttons, ...root.querySelectorAll('svg text')]) {
+    label.addEventListener('pointerenter', () => hovered.add(label), opt)
+    label.addEventListener(
+      'pointerleave',
+      () => {
+        hovered.delete(label)
+        spin.hold(time, 0.5)
+      },
+      opt,
+    )
+    label.addEventListener('pointercancel', () => hovered.delete(label), opt)
+  }
   canvas.addEventListener(
     'pointerdown',
     (e) => {
@@ -232,7 +254,7 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
         y = 300 - ((e.clientY - box.top) * 600) / box.height
       let nearest = -1,
         distance = 19
-      markers.slice(0, places.length).forEach((pin, i) => {
+      markers.forEach((pin, i) => {
         screen.copy(pin.position).applyMatrix4(earth.matrixWorld)
         const d = Math.hypot(screen.x - x, screen.y - y)
         if (screen.z > 0 && d < distance) {
@@ -248,6 +270,7 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
     'lostpointercapture',
     () => {
       drag = false
+      spin.hold(time, 2)
       request()
     },
     opt,
@@ -256,10 +279,11 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
     focus(index: number, wide: boolean, still: boolean) {
       active = index
       paused = still
-      const [x, y] = places[index].point
-      goalLon = wide ? 112 : 112 + (x - 112) * 0.48
-      goalLat = wide ? 19 : 19 + (y - 19) * 0.32
-      goalRadius = wide ? 261 : 530
+      const target = globeTarget(index, wide)
+      goalLon = target.lon
+      goalLat = target.lat
+      goalRadius = target.radius
+      spin.hold(time, wide ? 2 : 8)
       request()
     },
     dispose() {

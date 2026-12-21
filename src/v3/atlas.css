@@ -272,3 +272,8 @@
     padding: 0.25em 0.4em;
   }
 }
+
+.sphere svg text {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}

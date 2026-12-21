@@ -3,7 +3,7 @@ import { geoGraticule10, geoOrthographic, geoPath } from 'd3-geo'
 import { feature } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
 import atlas from 'world-atlas/countries-110m.json'
-import { places, islands } from './places'
+import { places, islands, landmarks } from './places'
 import type { Lang } from '../i18n/lang'
 
 const map = atlas as unknown as Topology<{ countries: GeometryCollection }>
@@ -54,7 +54,7 @@ export default function Earth({
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => draw(canvas.current!), [])
   const scale = wide ? 1 : 2.05
-  const [x, y] = project(places[index].point)
+  const [x, y] = project(landmarks[index].point)
   const dx = wide ? 0 : (300 - x) * 0.34,
     dy = wide ? 0 : (300 - y) * 0.34
   const locate = (point: number[]) => {

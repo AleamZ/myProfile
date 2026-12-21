@@ -1,8 +1,9 @@
+import { globeTarget, idleSpin } from './globeMotion'
 import { placeLabels } from './globeLabels'
 import { expect, it } from 'vitest'
 import { Euler } from 'three'
 import { surface } from './globe'
-import { album, islands, places } from './places'
+import { album, islands, places, landmarks } from './places'
 it('rotates every landmark onto the front meridian', () => {
   for (const { point } of [...places, ...islands]) {
     const [lon, lat] = point
@@ -12,21 +13,23 @@ it('rotates every landmark onto the front meridian', () => {
     expect(v.z).toBeCloseTo(1)
   }
 })
-it('shows all seven marks at each regional focus', () => {
-  for (const {
-    point: [lon, lat],
-  } of places) {
-    const rotation = new Euler(
-      ((19 + (lat - 19) * 0.32) * Math.PI) / 180,
-      (-(112 + (lon - 112) * 0.48) * Math.PI) / 180,
-      0,
-    )
-    for (const { point } of [...places, ...islands]) {
-      const v = surface(point).applyEuler(rotation)
-      expect(v.z).toBeGreaterThan(0)
-      expect(Math.hypot(v.x, v.y) * 530 * 1.004).toBeLessThan(278)
-    }
-  }
+it('centers the selected pin exactly and zooms in', () => {
+  landmarks.forEach(({ point }, i) => {
+    const { lon, lat, radius } = globeTarget(i, false)
+    const v = surface(point).applyEuler(new Euler((lat * Math.PI) / 180, (-lon * Math.PI) / 180, 0))
+    expect(v.z).toBeCloseTo(1)
+    expect(radius).toBeGreaterThan(globeTarget(i, true).radius)
+  })
+})
+it('stops instantly while interacting, respects the reading hold and resumes gently', () => {
+  const spin = idleSpin()
+  expect(spin.step(2, 0.05, false, 261)).toBeCloseTo(0.1)
+  expect(spin.step(2, 0.05, true, 261)).toBe(0)
+  spin.hold(2, 8)
+  spin.hold(3, 0.5)
+  expect(spin.step(9, 0.05, false, 261)).toBe(0)
+  expect(spin.step(10.4, 0.05, false, 261)).toBeCloseTo(0.05)
+  expect(spin.step(11, 0.05, false, 530)).toBeLessThan(0.05)
 })
 it('keeps photos and video in the right album', () => {
   expect(

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Images, Globe2, X } from 'lucide-react'
 import { useLang } from '../i18n/LanguageProvider'
-import { places, labels, album } from './places'
+import { places, labels, album, islands } from './places'
 import './atlas.css'
 const Earth = lazy(() => import('./Earth'))
 export default function Atlas({ visible, paused }: { visible: boolean; paused: boolean }) {
@@ -11,9 +11,11 @@ export default function Atlas({ visible, paused }: { visible: boolean; paused: b
     [frame, setFrame] = useState(0),
     [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
-  const place = places[index],
-    files = album(place.id),
+  const island = islands[index - places.length]
+  const place = places[index] ?? places[0],
+    files = island ? [] : album(place.id),
     file = files[frame]
+  const [lon, lat] = (island ?? place).point
   function pick(i: number) {
     choose(i)
     setWide(false)
@@ -46,14 +48,27 @@ export default function Atlas({ visible, paused }: { visible: boolean; paused: b
       </div>
       <div className="copy">
         <div className="kicker">
-          {labels.title[lang]} <i /> {place.point[1].toFixed(2)}°N · {place.point[0].toFixed(2)}°E
+          {labels.title[lang]} <i /> {lat.toFixed(2)}°N · {lon.toFixed(2)}°E
         </div>
-        <div aria-live="polite" key={place.id} className="atlas-story">
-          <h2>{place.name[lang]}</h2>
-          <strong>{place.tag[lang]}</strong>
-          <p>{place.story[lang]}</p>
+        <div aria-live="polite" key={island?.name ?? place.id} className="atlas-story">
+          <h2>{island?.name ?? place.name[lang]}</h2>
+          <strong>
+            {island
+              ? { vi: 'Quần đảo · Việt Nam', en: 'Archipelago · Vietnam', ko: '군도 · 베트남' }[
+                  lang
+                ]
+              : place.tag[lang]}
+          </strong>
+          {!island && <p>{place.story[lang]}</p>}
         </div>
-        {controls(index, places.length, pick)}
+        {island ? (
+          <button className="album-link" onClick={() => pick(0)}>
+            <ArrowLeft />
+            {labels.title[lang]}
+          </button>
+        ) : (
+          controls(index, places.length, pick)
+        )}
         {files.length > 0 && (
           <button
             className="album-link"

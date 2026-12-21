@@ -17,8 +17,11 @@ export default function Earth(props: Props) {
   const handler = useRef(choose)
   const [failed, fail] = useState(false)
   useEffect(() => {
-    handler.current = choose
-  }, [choose])
+    handler.current = (i) => {
+      model.current?.focus(i, false, paused)
+      choose(i)
+    }
+  }, [choose, paused])
   useEffect(() => {
     const el = canvas.current!
     const fallback = () => fail(true)
@@ -44,7 +47,10 @@ export default function Earth(props: Props) {
       <span className="drag-info">
         {{ vi: 'Kéo để xoay', en: 'Drag to rotate', ko: '드래그하여 회전' }[lang]}
       </span>
-      <svg viewBox="0 0 600 600" aria-hidden="true">
+      <svg
+        viewBox="0 0 600 600"
+        aria-label={lang === 'vi' ? 'Quần đảo' : lang === 'ko' ? '군도' : 'Archipelagos'}
+      >
         <circle
           cx="300"
           cy="300"
@@ -73,6 +79,15 @@ export default function Earth(props: Props) {
               />
               {island && (
                 <text
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handler.current(i)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      handler.current(i)
+                    }
+                  }}
                   dominantBaseline="middle"
                   textAnchor="start"
                   fontSize="19"
@@ -89,14 +104,7 @@ export default function Earth(props: Props) {
         })}
       </svg>
       {places.map((p, i) => (
-        <button
-          key={p.id}
-          aria-pressed={i === index}
-          onClick={() => {
-            model.current?.focus(i, false, paused)
-            choose(i)
-          }}
-        >
+        <button key={p.id} aria-pressed={i === index} onClick={() => handler.current(i)}>
           <span>{p.name[lang]}</span>
         </button>
       ))}
