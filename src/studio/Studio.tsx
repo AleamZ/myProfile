@@ -22,6 +22,7 @@ import { LANGS } from '../i18n/lang'
 import { PROJECTS } from '../data/projects'
 import { EDUCATION, EXPERIENCE } from '../data/experience'
 import { SKILLS } from '../data/skills'
+import { trackJourney, chapters } from './journey'
 import type { Pose } from './robot'
 import '@fontsource-variable/manrope'
 import './studio.css'
@@ -72,10 +73,12 @@ const copy = {
 }
 
 function Robot({ accent, paused }: { accent: string; paused: boolean }) {
-  const { lang } = useLang()
+  const { lang, t } = useLang()
   const [exploded, setExploded] = useState(false)
   const el = useRef<HTMLCanvasElement>(null)
   const pose = useRef<Pose>({
+    steps: [0, 0, 0, 0],
+    local: 0,
     yaw: 0,
     pitch: 0,
     color: accent,
@@ -84,6 +87,9 @@ function Robot({ accent, paused }: { accent: string; paused: boolean }) {
     dragging: false,
     exploded: false,
   })
+  useEffect(() => {
+    if (!paused && typeof ResizeObserver !== 'undefined') return trackJourney(el.current!, pose.current)
+  }, [paused])
   const [fallback, setFallback] = useState(false)
   const start = useRef({ x: 0, y: 0, yaw: 0 })
   useEffect(() => {
@@ -142,40 +148,50 @@ function Robot({ accent, paused }: { accent: string; paused: boolean }) {
     : { en: 'Exploded view', vi: 'Tách khối', ko: '분해 보기' }
   return (
     <>
-      <button
-        className="model"
-        aria-label={copy[lang][8] + ' / ' + copy[lang][4]}
-        onPointerDown={(e) => {
-          start.current = { x: e.clientX, y: e.clientY, yaw: pose.current.yaw }
-          pose.current.dragging = true
-          e.currentTarget.setPointerCapture(e.pointerId)
-        }}
-        onPointerMove={drag}
-        onLostPointerCapture={() => (pose.current.dragging = false)}
-        onPointerUp={(e) => {
-          pose.current.dragging = false
-          if (Math.abs(e.clientX - start.current.x) < 6) wave()
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault()
-            pose.current.yaw += e.key === 'ArrowRight' ? 0.5 : -0.5
-            e.currentTarget.style.setProperty('--turn', pose.current.yaw * 18 + 'deg')
-          }
-        }}
-        onClick={(e) => {
-          if (e.detail === 0) wave()
-        }}
-      >
-        <canvas ref={el} aria-hidden="true" />
-        {fallback && (
-          <img
-            src="/bot.svg"
-            alt=""
-            style={{ filter: 'hue-rotate(' + [0, 148, 35][palette.indexOf(accent)] + 'deg)' }}
-          />
-        )}
-      </button>
+      <div className="chapter-rail" aria-hidden="true">
+        {chapters.map((id, i) => (
+          <span key={id} className={id}>
+            <small>0{i + 1} / 04</small>
+            {t.sections[id]}
+          </span>
+        ))}
+      </div>
+      <div className="flight">
+        <button
+          className="model"
+          aria-label={copy[lang][8] + ' / ' + copy[lang][4]}
+          onPointerDown={(e) => {
+            start.current = { x: e.clientX, y: e.clientY, yaw: pose.current.yaw }
+            pose.current.dragging = true
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={drag}
+          onLostPointerCapture={() => (pose.current.dragging = false)}
+          onPointerUp={(e) => {
+            pose.current.dragging = false
+            if (Math.abs(e.clientX - start.current.x) < 6) wave()
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              e.preventDefault()
+              pose.current.yaw += e.key === 'ArrowRight' ? 0.5 : -0.5
+              e.currentTarget.style.setProperty('--turn', pose.current.yaw * 18 + 'deg')
+            }
+          }}
+          onClick={(e) => {
+            if (e.detail === 0) wave()
+          }}
+        >
+          <canvas ref={el} aria-hidden="true" />
+          {fallback && (
+            <img
+              src="/bot.svg"
+              alt=""
+              style={{ filter: 'hue-rotate(' + [0, 148, 35][palette.indexOf(accent)] + 'deg)' }}
+            />
+          )}
+        </button>
+      </div>
       {!fallback && (
         <button className="exploded" aria-pressed={exploded} onClick={() => setExploded(!exploded)}>
           {exploded ? <Box size={16} /> : <Boxes size={16} />}
@@ -244,7 +260,6 @@ export default function Studio() {
         '--progress',
         String(y / Math.max(1, document.documentElement.scrollHeight - innerHeight)),
       )
-      document.documentElement.style.setProperty('--drift', Math.min(y * 0.15, 145) + 'px')
     }
     const close = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)

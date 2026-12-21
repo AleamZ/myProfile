@@ -76,10 +76,10 @@ label {
 }
 .intro {
   isolation: isolate;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  overflow: hidden;
   position: relative;
   background:
     radial-gradient(ellipse 49% 78% at 76% 43%, var(--wash), transparent 92%),
@@ -277,7 +277,7 @@ p {
   justify-self: center;
   height: clamp(540px, min(72vh, 52vw), 825px);
   width: 109%;
-  transform: translateY(var(--drift, 0));
+  transform: none;
 }
 .model {
   position: absolute;
@@ -287,6 +287,123 @@ p {
   cursor: grab;
   touch-action: pan-y;
   isolation: isolate;
+}
+.flight {
+  position: absolute;
+  inset: 0 0 5%;
+  z-index: 2;
+}
+.flight .model {
+  height: 100%;
+}
+.flight[data-chapter]:not([data-chapter='home']) ~ .exploded,
+.stage:has(.flight[data-chapter]:not([data-chapter='home'])) .console {
+  visibility: hidden;
+}
+.still .stage .exploded,
+.still .stage .console {
+  visibility: visible;
+}
+.flight[style] {
+  position: fixed;
+  z-index: 6;
+  inset: 0 auto auto 0;
+  will-change: transform;
+}
+.flight[data-chapter]:not([data-chapter='home'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--accent) 13%, transparent),
+    transparent
+  );
+}
+.chapter-rail {
+  display: none;
+}
+.exploded,
+.console {
+  z-index: 3;
+}
+.orbit,
+.stars,
+.shade,
+.exploded,
+.console {
+  opacity: calc(1 - var(--depart, 0));
+}
+@media (min-width: 761px) {
+  #top:not(.still) .section {
+    padding-right: min(30vw, 480px);
+  }
+  #top:not(.still) .gallery {
+    gap: 50px 2vw;
+  }
+  #top:not(.still) .section h2 {
+    font-size: clamp(40px, 5vw, 80px);
+  }
+  #top:not(.still) footer .links {
+    margin-right: max(-30vw, -480px);
+  }
+  #top:not(.still) .jobs {
+    padding-left: 0;
+  }
+  #top:not(.still) .skill {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  #top:not(.still) summary {
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+  }
+  #top:not(.still) summary svg {
+    grid-column: 2;
+    grid-row: 1/4;
+  }
+  #top:not(.still) .gallery {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  html:has(#top:not(.still)) {
+    scroll-padding-top: min(108px, 14svh);
+  }
+  #top:not(.still) .chapter-rail {
+    position: fixed;
+    z-index: 5;
+    inset: 0 0 auto;
+    height: min(108px, 14svh);
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    background: #f7f9fe;
+    border-bottom: 1px solid var(--line);
+    opacity: var(--rail, 0);
+    padding-left: 6vw;
+  }
+  .chapter-rail span {
+    display: none;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  .chapter-rail small {
+    font-size: 11px;
+    display: block;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .chapter-rail[data-chapter='work'] .work,
+  .chapter-rail[data-chapter='experience'] .experience,
+  .chapter-rail[data-chapter='skills'] .skills,
+  .chapter-rail[data-chapter='contact'] .contact {
+    display: block;
+  }
 }
 .model:active {
   cursor: grabbing;
