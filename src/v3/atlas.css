@@ -63,20 +63,25 @@
   position: absolute;
   transform: translate(-50%, -50%);
   white-space: nowrap;
-  font-size: clamp(12px, 3.25cqw, 18px);
+
   font-weight: 700;
-  border-radius: 30px;
-  background: #04191ff5;
-  border: 1px solid #9be7e76e;
-  padding: 0.42em 0.77em;
+  border-radius: 0;
+  background: linear-gradient(90deg, #031017eb, #06151fdb);
+  color: #d4f9fc;
+  letter-spacing: 0.01em;
+  font-size: clamp(11px, 3.04cqw, 16px);
+  padding: 0.4em 0.68em;
   pointer-events: auto;
-  min-height: 33px;
+  min-height: 32px;
+  box-shadow: inset 0 -1px #77ddea55;
+  text-shadow: 0 1px 4px #020b11;
 }
 .earth button[aria-pressed='true'] {
-  color: #14212a;
-  background: #ffcf77;
-  border-color: #ffdf97;
-  box-shadow: 0 0 20px #ffbf5340;
+  color: #ffda90;
+  background: #101a1ef2;
+  box-shadow:
+    inset 0 -1px #ffc76c88,
+    0 0 16px #fcb85719;
 }
 .atlas-zoom {
   position: absolute;
@@ -222,4 +227,51 @@
   font-size: 12px;
   white-space: nowrap;
   color: #abc9ce;
+}
+.sphere button[data-side='left'] {
+  transform: translate(-100%, -50%);
+}
+.sphere button[data-side='right'] {
+  transform: translate(0, -50%);
+}
+.sphere button:before,
+.sphere button:after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  color: inherit;
+}
+.sphere button:before {
+  left: 0;
+  top: 0;
+  border-left: 1px solid;
+  border-top: 1px solid;
+}
+.sphere button:after {
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
+.sphere button[aria-pressed='false']:not(:hover):not(:focus-visible):before,
+.sphere button[aria-pressed='false']:not(:hover):not(:focus-visible):after {
+  opacity: 0;
+}
+.sphere button:hover {
+  color: var(--mint);
+  background: #09242e;
+}
+.sphere {
+  filter: drop-shadow(0 0 15px #11c6ef35);
+}
+.sphere polyline {
+  filter: drop-shadow(0 1px 1px #021019);
+}
+@container (max-width:300px) {
+  .sphere button {
+    font-size: 10px;
+    padding: 0.25em 0.4em;
+  }
 }

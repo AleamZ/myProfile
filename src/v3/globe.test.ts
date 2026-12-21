@@ -22,6 +22,13 @@ it('shows all seven marks at each regional focus', () => {
     )
     for (const { point } of [...places, ...islands]) {
       const v = surface(point).applyEuler(rotation)
+      const x = 300 + v.x * 530 * 1.004
+      const y = 300 - v.y * 530 * 1.004
+      for (const { label: [tx, ty] } of places) {
+        if (Math.abs(y - ty) < 38) {
+          expect(tx < 300 ? x - tx : tx - x).toBeGreaterThan(12)
+        }
+      }
       expect(v.z).toBeGreaterThan(0)
       expect(Math.hypot(v.x, v.y) * 530 * 1.004).toBeLessThan(278)
     }

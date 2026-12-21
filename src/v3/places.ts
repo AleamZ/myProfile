@@ -14,7 +14,7 @@ export const places = [
   {
     id: 'an-giang',
     point: [105.43, 10.38],
-    label: [118, 377],
+    label: [156, 365],
     name: local('An Giang', 'An Giang', '안장'),
     tag: local('Quê hương', 'Hometown', '고향'),
     story: local(
@@ -26,7 +26,7 @@ export const places = [
   {
     id: 'hcm',
     point: [106.7, 10.78],
-    label: [423, 467],
+    label: [360, 504],
     name: local('TP. Hồ Chí Minh', 'Ho Chi Minh City', '호찌민시'),
     tag: local('Hiện tại', 'Current base', '현재 거주지'),
     story: local(
@@ -38,7 +38,7 @@ export const places = [
   {
     id: 'ha-noi',
     point: [105.85, 21.03],
-    label: [133, 213],
+    label: [185, 212],
     name: local('Hà Nội', 'Hanoi', '하노이'),
     tag: local('Thủ đô', 'Capital', '수도'),
     story: local(
@@ -50,7 +50,7 @@ export const places = [
   {
     id: 'kuala-lumpur',
     point: [101.69, 3.14],
-    label: [167, 501],
+    label: [218, 542],
     name: local('Kuala Lumpur', 'Kuala Lumpur', '쿠알라룸푸르'),
     tag: local(
       'Malaysia · Chuyến đi cùng trường',
@@ -66,7 +66,7 @@ export const places = [
   {
     id: 'seoul',
     point: [126.98, 37.57],
-    label: [459, 100],
+    label: [475, 133],
     name: local('Seoul', 'Seoul', '서울'),
     tag: local('Hàn Quốc · KTC', 'South Korea · KTC', '대한민국 · KTC'),
     story: local(
@@ -77,8 +77,8 @@ export const places = [
   },
 ]
 export const islands = [
-  { name: 'Hoàng Sa', point: [112, 16.5], label: [456, 267] },
-  { name: 'Trường Sa', point: [114, 9.5], label: [473, 366] },
+  { name: 'Hoàng Sa', point: [112, 16.5], label: [410, 262] },
+  { name: 'Trường Sa', point: [114, 9.5], label: [425, 368] },
 ]
 export const media = import.meta.glob<string>(
   './memories/*/*.{jpg,jpeg,webp,png,avif,mp4,webm,JPG,JPEG,PNG,MP4}',

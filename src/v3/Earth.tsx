@@ -60,7 +60,12 @@ export default function Earth(props: Props) {
           const color = island ? '#79ffcd' : i === index ? '#ffcf77' : '#e0fffc'
           return (
             <g key={i} fill={color} style={{ visibility: 'hidden' }}>
-              <line x2={x} y2={y} stroke={color} opacity=".68" />
+              <polyline
+                fill="none"
+                stroke={color}
+                strokeWidth={i === index ? 1.65 : 1}
+                opacity={i === index ? 1 : 0.62}
+              />
               <circle
                 className={i === index ? 'ping' : ''}
                 r={i === index ? 12 : 5}
@@ -69,10 +74,10 @@ export default function Earth(props: Props) {
               />
               {island && (
                 <text
-                  x={x}
+                  x={x + 8}
                   y={y + 6}
-                  textAnchor="middle"
-                  fontSize="20"
+                  textAnchor="start"
+                  fontSize="19"
                   fontWeight="700"
                   stroke="#06242b"
                   strokeWidth="6"
@@ -88,6 +93,7 @@ export default function Earth(props: Props) {
       {places.map((p, i) => (
         <button
           key={p.id}
+          data-side={p.label[0] < 300 ? 'left' : 'right'}
           aria-pressed={i === index}
           onClick={() => {
             model.current?.focus(i, false, paused)
@@ -95,7 +101,7 @@ export default function Earth(props: Props) {
           }}
           style={{ left: p.label[0] / 6 + '%', top: p.label[1] / 6 + '%' }}
         >
-          {p.name[lang]}
+          <span>{p.name[lang]}</span>
         </button>
       ))}
     </div>

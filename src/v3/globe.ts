@@ -1,6 +1,7 @@
+import { wireEarth } from './wireEarth'
 import * as T from 'three'
-import { geoEquirectangular, geoGraticule10, geoPath } from 'd3-geo'
-import { feature } from 'topojson-client'
+import { geoEquirectangular, geoPath } from 'd3-geo'
+import { feature, mesh } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
 import atlas from 'world-atlas/countries-110m.json'
 import { places, islands } from './places'
@@ -26,31 +27,35 @@ function texture() {
       .translate([2048, 1024]),
     ctx,
   )
-  ctx.fillStyle = '#082739'
+  // Pack land, linework and Vietnam into independent shader channels.
+  ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, 4096, 2048)
   ctx.beginPath()
   path(countries)
-  ctx.fillStyle = '#237080'
+  ctx.fillStyle = '#f00'
   ctx.fill()
-  ctx.lineWidth = 1.4
-  ctx.strokeStyle = '#4996a0'
+  ctx.globalCompositeOperation = 'lighter'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 1.6
+  ctx.strokeStyle = '#005000'
   ctx.stroke()
   ctx.beginPath()
-  path(geoGraticule10())
-  ctx.strokeStyle = '#c4faff33'
-  ctx.lineWidth = 1
+  path(mesh(data, data.objects.countries, (a, b) => a === b))
+  ctx.strokeStyle = '#009b00'
+  ctx.lineWidth = 2.3
+  ctx.shadowBlur = 6
+  ctx.shadowColor = '#005900'
   ctx.stroke()
   ctx.beginPath()
   path(countries.features.find((c) => c.id === '704')!)
-  ctx.fillStyle = '#4cfbc5'
-  ctx.shadowColor = '#38ffae'
-  ctx.shadowBlur = 14
+  ctx.shadowColor = '#0000b0'
+  ctx.shadowBlur = 9
+  ctx.fillStyle = '#00004a'
   ctx.fill()
-  ctx.strokeStyle = '#c1ffdf'
-  ctx.lineWidth = 2
+  ctx.strokeStyle = '#0000ff'
+  ctx.lineWidth = 3
   ctx.stroke()
   const map = new T.CanvasTexture(canvas)
-  map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
   return map
 }
@@ -62,29 +67,8 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
   const earth = new T.Group()
   scene.add(earth)
   const map = texture()
-  const sphere = new T.SphereGeometry(1, 128, 96)
-  const planet = new T.Mesh(
-    sphere,
-    new T.MeshPhongMaterial({ map, specular: 0x16434b, shininess: 24 }),
-  )
-  planet.rotation.y = -Math.PI / 2
-  earth.add(planet)
-  const sun = new T.DirectionalLight(0xeaffff, 2.5)
-  sun.position.set(-3, 4, 5)
-  scene.add(sun, new T.AmbientLight(0xbceeff, 1.0))
-  const rim = new T.Mesh(
-    sphere,
-    new T.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-      vertexShader:
-        'varying float edge; void main(){edge=1.-abs(normalize(normalMatrix*normal).z);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:
-        'varying float edge; void main(){gl_FragColor=vec4(.17,.83,1.,pow(edge,3.)*.94);}',
-    }),
-  )
-  earth.add(rim)
+  const scan = wireEarth(earth, map)
+  const labels = [...places, ...islands].map((p) => p.label)
   const points = [...places, ...islands].map((p) => surface(p.point))
   const pinShape = new T.SphereGeometry(1, 16, 12)
   const markers = points.map((v, i) => {
@@ -148,6 +132,7 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
     earth.rotation.set(lat * rad, -lon * rad, 0)
     earth.scale.setScalar(radius)
     earth.updateMatrixWorld()
+    scan(time)
     markers.forEach((pin, i) => {
       pin.scale.setScalar((i === active ? 5.6 : 3.5) / radius)
       pin.material.color.set(i === active ? 0xffca66 : i < places.length ? 0xeeffff : 0x75ffd0)
@@ -158,8 +143,9 @@ export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
       if (buttons[i]) buttons[i].hidden = hidden
       const x = 300 + screen.x,
         y = 300 - screen.y
-      tag.querySelector('line')!.setAttribute('x1', String(x))
-      tag.querySelector('line')!.setAttribute('y1', String(y))
+      const [tx, ty] = labels[i]
+      const elbow = tx + (tx < 300 ? 1 : -1) * Math.min(32, Math.abs(x - tx) * 0.4)
+      tag.querySelector('polyline')!.setAttribute('points', [x, y, elbow, ty, tx, ty].join(' '))
       tag.querySelector('circle')!.setAttribute('transform', 'translate(' + x + ' ' + y + ')')
     })
     paths.forEach(({ curve, light }, i) =>
