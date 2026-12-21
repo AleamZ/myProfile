@@ -36,7 +36,17 @@
   height: min(49vw, 72svh);
   min-height: 355px;
   isolation: isolate;
-  background: radial-gradient(ellipse at 50% 34%, #42759b22, transparent 65%);
+}
+/* Let the ambient light fade out beyond the diagram, independently of the canvas. */
+.flow-board::before {
+  content: '';
+  position: absolute;
+  inset: -26% 0 -10%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 44% at 50% 44%, #42759b22, #42759b0c 52%, transparent 100%);
+}
+.flow-board canvas {
+  mask-image: linear-gradient(to bottom, transparent, black 3.5%, black 95%, transparent);
 }
 .flow-board canvas,
 .flow-board .wires {

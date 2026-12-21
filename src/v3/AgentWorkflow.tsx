@@ -141,9 +141,13 @@ export default function AgentWorkflow({ paused, active }: { paused: boolean; act
         if (!entry.isIntersecting) return
         watch.disconnect()
         import('./dispatchScene')
-          .then(({ drawBoard }) => {
+          .then(async ({ drawBoard }) => {
             if (gone) return
-            const diagram = drawBoard(el)
+            const diagram = await drawBoard(el)
+            if (gone) {
+              diagram.dispose()
+              return
+            }
             paint.current = diagram.draw
             free = diagram.dispose
             diagram.draw(clock.current, index.current)

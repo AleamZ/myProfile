@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chapter } from './journey'
+import { chapter, sceneSide } from './journey'
 
 describe('V3 scroll choreography', () => {
   const h = 800
@@ -22,4 +22,10 @@ describe('V3 scroll choreography', () => {
     expect(chapter(7300, h, expanded)).toBe(7)
     expect(chapter(10800, h, expanded)).toBe(11)
   })
+})
+
+it('keeps the light and robot on the right from workflow through contact', () => {
+  expect(sceneSide(9)).toBe(-1)
+  expect(sceneSide(9.5)).toBeCloseTo(0)
+  for (const step of [10, 10.5, 10.99999, 11]) expect(sceneSide(step)).toBe(1)
 })

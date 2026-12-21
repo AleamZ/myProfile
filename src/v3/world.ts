@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { createMascot } from '../studio/mascot'
 import type { Signal } from './motion'
-import { ease } from './journey'
+import { ease, sceneSide } from './journey'
 import { scenery } from './scenes'
 import { atmosphere, optics } from './sky'
 
@@ -163,7 +163,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const start = approach(0),
       end = approach(11),
       skill = approach(9)
-    const side = (a % 2 === 0 ? 1 : -1) * (a === 10 ? 1 : 1 - 2 * f)
+    const side = sceneSide(step)
     const target = s.look >= 0 ? s.look : s.focus
     const angle = (target * Math.PI) / 3 + s.angle
     const watch = i === 9 && target >= 0
@@ -230,7 +230,9 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     legs[0].rotation.set((-0.52 + 0.12 * Math.sin(t * 1.72)) * (1 - end), 0, -0.17)
     legs[1].rotation.set((0.29 - 0.1 * Math.sin(t * 1.72)) * (1 - end), 0, 0.16)
     u.clock.value = t
-    u.point.value.set(0.5 + x / width, 0.5 + y / 8)
+    // Keep the light continuous when the mobile anchor switches between sections.
+    const lightY = mobile ? blend(y, 0, cross) : y
+    u.point.value.set(0.5 + x / width, 0.5 + lightY / 8)
     u.step.value = step
     u.tint.value.copy(axes[a]).lerp(axes[b], f)
     paint.color.copy(u.tint.value).multiplyScalar(0.64)

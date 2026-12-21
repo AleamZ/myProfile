@@ -1,7 +1,9 @@
+import { loadLogos } from './agentLogos'
 import * as T from 'three'
 import { frameAt } from './dispatch'
 
-export function drawBoard(board: HTMLDivElement) {
+export async function drawBoard(board: HTMLDivElement) {
+  const logos = await loadLogos()
   const canvas = board.querySelector('canvas')!
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6))
@@ -50,13 +52,6 @@ export function drawBoard(board: HTMLDivElement) {
     group.add(base)
     base.rotation.x = 0.39
     const lit = new T.MeshBasicMaterial({ color })
-    const steel = new T.MeshStandardMaterial({
-      color,
-      metalness: 0.32,
-      roughness: 0.27,
-      emissive: color,
-      emissiveIntensity: 0.23,
-    })
     for (const [y, r, mat] of [
       [-1.25, 7.1, dark],
       [-0.58, 6.86, lit],
@@ -68,25 +63,12 @@ export function drawBoard(board: HTMLDivElement) {
       solid(base, new T.TorusGeometry(r, 0.095, 6, 64), lit, 0.37).rotation.x = Math.PI / 2
     const core = new T.Group()
     group.add(core)
-    const shapes = [
-      () => new T.IcosahedronGeometry(3.36),
-      () => new T.BoxGeometry(4.3, 4.3, 4.3),
-      () => new T.OctahedronGeometry(3.7),
-      () => new T.TorusKnotGeometry(2.05, 0.72, 72, 10),
-    ]
-    const shape = shapes[i]()
-    solid(core, shape, steel)
-    core.add(
-      new T.LineSegments(
-        new T.EdgesGeometry(shape, 30),
-        new T.LineBasicMaterial({ color: '#e2fffc', transparent: true, opacity: 0.6 }),
-      ),
-    )
-    const glow = halo(core, color, 19)
-    const band = solid(group, new T.TorusGeometry(5.1, 0.08, 8, 72), lit, 4)
+    core.add(logos[i].mesh)
+    const glow = halo(core, color, 21)
+    glow.position.z = -2
     const pulse = solid(base, new T.TorusGeometry(7, 0.1, 5, 64), lit, 0.3)
     pulse.rotation.x = Math.PI / 2
-    return { group, core, band, pulse, glow, steel }
+    return { group, core, pulse, glow }
   })
   const lanes = palette.slice(1).map((color) => {
     const line = new T.Line(
@@ -111,17 +93,19 @@ export function drawBoard(board: HTMLDivElement) {
     oldTime = time
     oldIndex = selected
     const { agents, phase, count } = frameAt(time)
-    nodes.forEach(({ group, core, band, pulse, glow, steel }, i) => {
+    nodes.forEach(({ group, core, pulse, glow }, i) => {
       const chosen = selected === i - 1
       const busy = i === 0 ? phase === 0 || phase === 3 : phase === 1
       const done = i > 0 && agents[i - 1].received === 1
       const size = (i === 0 ? 1.03 : 0.91) * (chosen ? 1.12 : 1)
       group.scale.setScalar(size)
-      core.position.y = 4.55 + 0.45 * Math.sin(time * 2.4 + i)
-      core.rotation.set(0.48 + time * 0.32, time * 0.73 + i, 0.18 * time)
-      band.rotation.set(1.15, 0.1, 0.47 * Math.sin(time * 1.22 + i), 'ZXY')
-      glow.material.opacity = busy ? 0.57 : 0.23
-      steel.emissiveIntensity = busy ? 0.45 + 0.19 * Math.sin(time * 5) : 0.15
+      core.position.y = 5.9 + 0.33 * Math.sin(time * 1.8 + i)
+      core.rotation.set(
+        -0.08 + 0.09 * Math.cos(time * 1.5 + i),
+        (chosen ? 0.22 : 0.36) * Math.sin(time * 1.45 + i * 1.7),
+        0.028 * Math.sin(time * 1.7 + i),
+      )
+      glow.material.opacity = busy ? 0.54 : chosen ? 0.4 : 0.22
       pulse.visible = busy || chosen || done
       pulse.scale.setScalar(1 + 0.105 * (1 + Math.sin(time * 4 + i)))
       if (i === 0) pulse.scale.multiplyScalar(1 + 0.033 * count)
@@ -153,14 +137,14 @@ export function drawBoard(board: HTMLDivElement) {
     camera.left = -width / 2
     camera.right = width / 2
     camera.updateProjectionMatrix()
-    nodes[0].group.position.set(0, 34, 0)
+    nodes[0].group.position.set(0, 32.7, 0)
     lanes.forEach(({ line, curve }, i) => {
       const x = (i - 1) * width * 0.34
-      nodes[i + 1].group.position.set(x, -21, 0)
+      nodes[i + 1].group.position.set(x, -23, 0)
       curve.v0.set(0, 17, 0)
       curve.v1.set(0, 3, 14)
       curve.v2.set(x, 10, 6)
-      curve.v3.set(x, -15, 0)
+      curve.v3.set(x, -10.8, 0)
       line.geometry.setFromPoints(curve.getPoints(60))
       line.geometry.computeBoundingSphere()
     })
@@ -176,9 +160,10 @@ export function drawBoard(board: HTMLDivElement) {
       scene.traverse((o) => {
         if (o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Sprite) {
           o.geometry.dispose()
-          o.material.dispose()
+          for (const mat of [o.material].flat()) mat.dispose()
         }
       })
+      logos.forEach((logo) => logo.texture.dispose())
       tex.dispose()
       renderer.dispose()
     },

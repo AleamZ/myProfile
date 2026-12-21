@@ -6,3 +6,9 @@ export function chapter(y: number, h: number, tops: number[]) {
   for (const top of tops.slice(1)) step += ease((y + h * 0.84 - top) / (h * 0.68))
   return step
 }
+
+export function sceneSide(step: number) {
+  if (step >= 10) return 1
+  const index = Math.floor(step)
+  return (index % 2 === 0 ? 1 : -1) * (1 - 2 * (step - index))
+}
