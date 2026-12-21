@@ -1,11 +1,13 @@
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { chapter, clamp } from './journey'
+import { chapter, clamp, sceneProgress } from './journey'
 
 gsap.registerPlugin(ScrollTrigger)
 export type Signal = {
   step: number
+  education: number
+  arrival: number
   depth: number
   x: number
   y: number
@@ -31,6 +33,8 @@ export function motion(canvas: HTMLCanvasElement, still: boolean, active: (i: nu
     wipe = qs('.wipe')
   const signal: Signal = {
     step: 0,
+    education: 0,
+    arrival: 0,
     depth: 0,
     x: 0,
     y: 0,
@@ -47,6 +51,13 @@ export function motion(canvas: HTMLCanvasElement, still: boolean, active: (i: nu
   }
   const abort = new AbortController(),
     opt = { signal: abort.signal }
+  qs('.edu-track').addEventListener(
+    'click',
+    () => {
+      signal.wave++
+    },
+    opt,
+  )
   const lenis = still ? null : new Lenis({ lerp: 0.095, anchors: true, allowNestedScroll: true })
   lenis?.on('scroll', ScrollTrigger.update)
   const ctx = gsap.context(() => {
@@ -223,14 +234,17 @@ export function motion(canvas: HTMLCanvasElement, still: boolean, active: (i: nu
     const h = height,
       y = scrollY
     const progress = chapter(y, h, tops)
-    signal.step = Math.min(11, progress)
-    canvas.style.opacity = String(1 - clamp(progress - 11))
+    const scene = sceneProgress(progress)
+    signal.step = scene.step
+    signal.education = still ? Math.round(scene.education) : scene.education
+    signal.arrival = progress > 8 && progress < 9 ? Math.sin((progress - 8) * Math.PI) ** 2 : 0
+    canvas.style.opacity = String(scene.opacity)
     if (still) signal.step = Math.round(signal.step)
     const i = Math.round(progress)
     const current = sections[i]
     const next = tops[i + 1] ?? document.body.scrollHeight
     signal.depth = clamp((y + h / 2 - tops[i]) / (next - tops[i]))
-    signal.offset = width <= 760 ? (next - y) / h - (i === 9 ? 0.24 : 0.25) : 0.5
+    signal.offset = width <= 760 ? (next - y) / h - (i === 10 ? 0.24 : 0.25) : 0.5
     signal.zoom = !!current.querySelector('.details[aria-expanded=true]')
     if (last !== i) {
       active(i)

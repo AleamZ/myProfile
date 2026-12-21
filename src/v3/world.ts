@@ -1,3 +1,4 @@
+import { graduation } from './graduation'
 import * as T from 'three'
 import { createMascot } from '../studio/mascot'
 import type { Signal } from './motion'
@@ -97,6 +98,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       delay: (n % 8) * 0.058,
     })
   })
+  const updateCap = graduation(m)
   const axes = colors.map((v) => new T.Color(v))
   const initial = s.still || scrollY > 30
   let last = 0,
@@ -120,6 +122,8 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       w,
       h,
       s.step,
+      s.education,
+      s.arrival,
       s.offset,
       s.focus,
       s.zoom,
@@ -155,7 +159,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const step = s.step,
       i = Math.round(step),
       f = step % 1,
-      cross = Math.sin(f * Math.PI) ** 2
+      cross = Math.max(s.arrival, Math.sin(f * Math.PI) ** 2)
     const a = Math.floor(step),
       b = Math.min(a + 1, 11),
       mobile = w <= 760
@@ -185,11 +189,12 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     camera.position.set(yaw * 0.48, -pitch * 0.52, cameraZ - 1.36 * zoom + 0.7 * cross)
     camera.lookAt(0, 0, 0)
     const x = mobile
-      ? width * 0.09 * side * (1 - start) * (1 - skill)
+      ? width * 0.09 * side * (1 - start) * (1 - skill) * (1 - s.education)
       : width * (0.24 + 0.012 * start) * side
     const y = mobile ? (0.5 - s.offset) * 8 : cross * 0.16 - 0.12 * start
     stage.position.set(x, y, 0)
-    stage.scale.setScalar(unit)
+    stage.scale.setScalar(unit * (1 - s.education * 0.98))
+    stage.visible = s.education < 0.995
     // The robot recedes when changing lanes. Each tableau can settle at a different height.
     const sizes = [1.07, 0.68, 0.51, 0.57, 0.51, 0.57, 0.75, 0.75, 0.75, 0.62, 0, 0.76]
     const lifts = [0.04, 0.84, 1.05, 0, 1.34, 0.12, 0, 0, 0, 0, 0, -0.12]
@@ -217,11 +222,17 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       })
     }
     const boot = ease((t - 0.79) / 0.47)
-    eyes.scale.y = boot * (s.still ? 1 : 1 - 0.96 * Math.pow(Math.max(0, Math.cos(1.81 * t + 2)), 145))
+    eyes.scale.y =
+      boot * (s.still ? 1 : 1 - 0.96 * Math.pow(Math.max(0, Math.cos(1.81 * t + 2)), 145))
+    updateCap(s.education, t)
     aerial.rotation.z = -0.32 + 0.07 * Math.sin(2.7 * t)
     const hello = t - at,
       gesture = hello < 0 ? 0 : Math.sin(Math.PI * ease(hello / 1.83))
-    arms[0].rotation.set(-0.44 - approach(1) * 0.75 - end * 0.68, 0, -0.39 - skill * 0.73 - end * 0.06)
+    arms[0].rotation.set(
+      -0.44 - approach(1) * 0.75 - end * 0.68,
+      0,
+      -0.39 - skill * 0.73 - end * 0.06,
+    )
     arms[1].rotation.set(
       -0.58 - end * 0.6,
       0,

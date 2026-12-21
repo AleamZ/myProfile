@@ -12,3 +12,12 @@ export function sceneSide(step: number) {
   const index = Math.floor(step)
   return (index % 2 === 0 ? 1 : -1) * (1 - 2 * (step - index))
 }
+
+export function sceneProgress(progress: number) {
+  // Education shares the final employer's camera, then hands off to the skills orbit.
+  return {
+    step: Math.min(11, progress - clamp(progress - 8)),
+    education: clamp(1 - Math.abs(progress - 9)),
+    opacity: 1 - clamp(progress - 12),
+  }
+}

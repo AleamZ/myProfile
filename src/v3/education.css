@@ -1,0 +1,163 @@
+#education {
+  min-height: 100svh;
+  padding-block: 14svh 11svh;
+  --tone: #ffcf89;
+}
+#education .copy {
+  padding: 0;
+  margin: 0;
+  width: min(48%, 700px);
+}
+#education h2 {
+  font-size: clamp(44px, min(6.65vw, 11svh), 116px);
+  letter-spacing: -0.069em;
+  line-height: 1.04;
+}
+#education em {
+  color: var(--tone);
+}
+.edu-major {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-weight: 650;
+  font-size: clamp(17px, 1.55vw, 26px);
+  margin-top: 2.6svh;
+}
+.edu-major span {
+  font-size: 0.68em;
+  letter-spacing: 0.09em;
+  color: var(--tone);
+  padding: 0.25em 0.55em;
+  border: 1px solid #ffcf8966;
+  border-radius: 5px;
+}
+.edu-track {
+  margin-top: 4svh;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #ffffff30;
+}
+.edu-track button {
+  justify-content: center;
+  position: relative;
+  color: #a5b8be;
+  padding: 15px 0;
+  gap: 7px;
+  font-size: clamp(13px, 1.07vw, 17px);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.edu-track button[aria-pressed='true'],
+.edu-track button:hover {
+  color: var(--tone);
+}
+.edu-track button:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  inset-inline: 0;
+  background: var(--tone);
+  transform: scaleX(0);
+  box-shadow: 0 0 13px #ffc27380;
+}
+.edu-track button[aria-pressed='true']:after {
+  transform: scaleX(1);
+}
+#edu-story {
+  margin-top: 3svh;
+  min-height: 10em;
+}
+#edu-story strong {
+  font-size: clamp(17px, 1.45vw, 24px);
+}
+#edu-story p {
+  margin-top: 9px;
+  font-size: clamp(15px, 1.2vw, 20px);
+  max-width: 44ch;
+}
+:not(.still) > main #edu-story article {
+  animation: edu-enter 0.36s ease-out;
+}
+:not(.still) > main .edu-track button:after {
+  transition: transform 0.3s;
+}
+@keyframes edu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@media (min-width: 761px) {
+  #skills .copy {
+    margin-left: auto;
+    padding-left: 2%;
+  }
+  #ai-workflow .copy {
+    padding-left: 0;
+  }
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  header nav {
+    left: 45%;
+    gap: 1.6vw;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 760px) {
+  #education {
+    padding-block: max(80px, 12svh) 44svh;
+  }
+  #education .copy {
+    width: 100%;
+  }
+  #education h2 {
+    font-size: clamp(40px, 12vw, 66px);
+  }
+  .edu-major,
+  .edu-track,
+  #edu-story {
+    margin-top: 2svh;
+  }
+  .edu-track button {
+    gap: 5px;
+    padding: 12px 0;
+  }
+  #edu-story {
+    min-height: 9.7em;
+  }
+}
+@media (max-width: 385px) {
+  .edu-track button {
+    flex-direction: column;
+  }
+}
+
+.edu-orbit {
+  position: absolute;
+  left: 74%;
+  top: 50%;
+  width: min(48vw, 78svh);
+  transform: translate(-50%, -50%);
+  color: #ffd18e;
+  pointer-events: none;
+}
+:not(.still) > main .edu-orbit {
+  animation: academic-orbit 75s linear infinite;
+}
+@keyframes academic-orbit {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+@media (max-width: 760px) {
+  .edu-orbit {
+    top: auto;
+    bottom: 25svh;
+    left: 50%;
+    width: min(86vw, 42svh);
+    translate: 0 100%;
+  }
+}

@@ -1,3 +1,4 @@
+import Education from './Education'
 import Atlas from './Atlas'
 import AgentWorkflow from './AgentWorkflow'
 import { useEffect, useRef, useState } from 'react'
@@ -18,7 +19,7 @@ import { useLang } from '../i18n/LanguageProvider'
 import { LANGS } from '../i18n/lang'
 import { PROJECTS } from '../data/projects'
 import { SMEW } from '../data/smew'
-import { EXPERIENCE, EDUCATION } from '../data/experience'
+import { EXPERIENCE } from '../data/experience'
 import { SKILLS } from '../data/skills'
 import { motion } from './motion'
 import { tech } from './journey'
@@ -91,7 +92,7 @@ export default function Experience() {
     () => matchMedia('(min-width: 761px), (min-width: 380px) and (min-height: 830px)').matches,
   )
   useEffect(() => motion(canvas.current!, paused, setActive), [paused])
-  const nav = ['work', 'experience', 'skills', 'contact'] as const
+  const nav = ['work', 'experience', 'education', 'skills', 'contact'] as const
   const group =
     active === 0
       ? ''
@@ -99,9 +100,11 @@ export default function Experience() {
         ? 'work'
         : active <= 8
           ? 'experience'
-          : active <= 10
-            ? 'skills'
-            : 'contact'
+          : active === 9
+            ? 'education'
+            : active <= 11
+              ? 'skills'
+              : 'contact'
   const link = (k: (typeof nav)[number]) => (
     <a
       key={k}
@@ -110,7 +113,7 @@ export default function Experience() {
       aria-current={group === k ? 'location' : undefined}
       onClick={() => toggle(false)}
     >
-      {t.sections[k]}
+      {k === 'education' ? { vi: 'Học vấn', en: 'Education', ko: '학력' }[lang] : t.sections[k]}
       {k === 'contact' && <ArrowUpRight size={17} />}
     </a>
   )
@@ -256,10 +259,10 @@ export default function Experience() {
                   ))}
                 </div>
               )}
-              {i === 2 && <small>{EDUCATION[lang]}</small>}
             </div>
           </section>
         ))}
+        <Education />
         <section id="skills">
           <div className="copy">
             <h2>{t.sections.skills}</h2>
@@ -294,7 +297,7 @@ export default function Experience() {
             ))}
           </div>
         </section>
-        <AgentWorkflow paused={paused} active={active === 10} />
+        <AgentWorkflow paused={paused} active={active === 11} />
         <section id="contact">
           <div className="copy">
             <div className="kicker">
@@ -333,12 +336,12 @@ export default function Experience() {
             </div>
           </div>
         </section>
-        <Atlas paused={paused} visible={active >= 11} />
+        <Atlas paused={paused} visible={active >= 12} />
       </main>
       <footer>
         <a
           href={
-            active === 12
+            active === 13
               ? '#home'
               : '#' +
                 [
@@ -350,6 +353,7 @@ export default function Experience() {
                   'experience',
                   EXPERIENCE[1].id,
                   EXPERIENCE[2].id,
+                  'education',
                   'skills',
                   'ai-workflow',
                   'contact',
@@ -357,8 +361,8 @@ export default function Experience() {
                 ][active]
           }
         >
-          {active === 12 ? <ArrowUp /> : <ArrowDown />}
-          {active === 12 ? t.footer.backToTop : c[1]}
+          {active === 13 ? <ArrowUp /> : <ArrowDown />}
+          {active === 13 ? t.footer.backToTop : c[1]}
         </a>
         <div className="meter">
           <i />
