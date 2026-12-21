@@ -6,6 +6,7 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
   const uniforms = {
     clock: { value: 0 },
     travel: { value: 0 },
+    cruise: { value: 0 },
     dive: { value: 0 },
     fade: { value: 0 },
     source: { value: new T.Color() },
@@ -41,7 +42,7 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     tunnelUV=vec2(uv.x,z);
    }`,
     fragmentShader: `
-   uniform float clock,travel,dive,fade;
+   uniform float clock,travel,dive,fade,cruise;
    uniform vec3 source,destination;
    varying vec2 tunnelUV;
    float hash(float n){return fract(sin(n*81.17+3.71)*4573.57);}
@@ -52,12 +53,12 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
    }
    void main(){
     float a=tunnelUV.x,z=tunnelUV.y;
-    float track=z-travel-clock*.42;
+    float track=z-travel-clock*.42-cruise;
     float spiral=a+.009*z+.014*sin(z*.36+clock*.43)+.002*travel;
     float lane=spiral*128.;
     float seed=hash(mod(floor(lane),128.));
     float ray=beam(lane-.5,.065)*smoothstep(.49,.95,seed);
-    float streak=fract((track-clock*(1.+seed*2.))*.073+seed);
+    float streak=fract((track-cruise*seed-clock*(1.+seed*2.))*.073+seed);
     float particles=ray*pow(max(0.,1.-streak),6.-4.*dive);
     float ribs=track*.35+.09*sin(spiral*37.699+clock*.5);
     float arcs=smoothstep(-.52,.19,sin(spiral*31.416+track*.58));
@@ -84,7 +85,20 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
   mesh.name = 'Quantum passage'
   mesh.frustumCulled = false
   parent.add(mesh)
+  let previousTime = 0,
+    previousStep = 0,
+    drift = 0
   return (time: number, step: number, education: number) => {
+    const dt = Math.min(0.12, Math.max(0, time - previousTime))
+    const rate = dt > 0 ? Math.abs(step - previousStep) / dt : 0
+    previousTime = time
+    previousStep = step
+    // Advance only the light pattern, leaving position, steering and the exit scroll-controlled.
+    const dive = passage(step)
+    const target = dive * (1 - ease(rate / 0.16))
+    drift += (target - drift) * (1 - Math.exp(-dt * (target > drift ? 4 : 14)))
+    if (dive > 0) uniforms.cruise.value += dt * drift * 4.8
+    else drift = 0
     const intensity = ease((step - 5.48) / 0.52) * (1 - ease(education)) * Number(step <= 8)
     mesh.visible = intensity > 0.001
     if (!mesh.visible) return
@@ -92,7 +106,7 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     const k = Math.min(1, Math.floor(distance))
     const f = distance - k
     uniforms.clock.value = time
-    uniforms.dive.value = passage(step)
+    uniforms.dive.value = dive
     uniforms.fade.value = intensity
     uniforms.travel.value = (k + f - (0.35 * Math.sin(2 * Math.PI * f)) / (2 * Math.PI)) * 29
     uniforms.source.value.copy(palette[k]).lerp(palette[k + 1], ease((f - 0.28) / 0.65))

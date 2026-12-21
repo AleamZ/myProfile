@@ -205,6 +205,8 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       activity = s.activity
       lastActivity = t
     }
+    const dive = passage(s.step)
+    if (dive > 0) lastActivity = t
     const idle = idlePose(s.still ? 0 : t - lastActivity)
     const nearest = Math.round(p),
       distance = Math.abs(nearest - p)
@@ -255,7 +257,6 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const lane = mobile
       ? width * 0.09 * side * (1 - start) * (1 - skill) * (1 - s.education)
       : width * (0.24 + 0.012 * start) * side
-    const dive = passage(step)
     const x = lane * (1 - dive)
     const arc = Math.sin((step - 6) * Math.PI * 2) * dive
     const y = base * (1 - dive)
@@ -310,7 +311,8 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const direction = Math.tanh(speed * 2.8)
     const tracking = route.arch * direction
     const bank = route.lean * direction
-    const lens = 1.36 * zoom + 0.57 * route.arch + 0.4 * contact + dive * 8.3 - arc * 0.65
+    const chase = dive * Math.sin(t * 1.48) * 0.16
+    const lens = chase + 1.36 * zoom + 0.57 * route.arch + 0.4 * contact + dive * 8.3 - arc * 0.65
     camera.position.set(
       (yaw * 0.4 + route.x * 0.055 * route.arch) * (1 - dive) + camX * 0.22,
       (-pitch * 0.38 + route.arch * 0.19) * (1 - dive) + camY * 0.16,
@@ -325,7 +327,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     stage.position.set(x, y, -6 * dive)
     stage.scale.setScalar(unit * (1 - deskMix) * (1 - s.education * 0.98) * (1 - space))
     stage.visible = deskMix < 0.998 && s.education < 0.995 && space < 0.998
-    const floating = s.still ? 0 : Math.sin(t * 1.85) * 0.062
+    const floating = s.still ? 0 : Math.sin(t * 1.85) * (0.062 + 0.048 * dive)
     root.position.set(route.x, route.y + unit * (floating * (1 - deskMix) - 0.35 * bounce), route.z)
     root.scale.setScalar(route.size)
     const anticipation = route.anticipate * direction

@@ -148,10 +148,22 @@ it.each([
       for (let j = 0; j < 32; j++) next((now += 50))
       const [scene, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
       const robot = scene.children.find((child) => child instanceof T.Group)!
-      return { center: robot.position.clone().project(camera), roll: camera.rotation.z }
+      const tunnel = scene.getObjectByName('Quantum passage') as T.Mesh<
+        T.PlaneGeometry,
+        T.ShaderMaterial
+      >
+      const { cruise, travel } = tunnel.material.uniforms
+      return {
+        center: robot.position.clone().project(camera),
+        roll: camera.rotation.z,
+        cruise: cruise.value,
+        travel: travel.value,
+      }
     }
     const right = pilot(0.5, -0.5),
       left = pilot(-0.5, 0.5)
+    expect(left.travel).toBe(right.travel)
+    expect(left.cruise - right.cruise).toBeGreaterThan(6)
     expect(right.center.x).toBeGreaterThan(0.1)
     expect(right.center.y).toBeGreaterThan(0.1)
     expect(left.center.x).toBeLessThan(-0.1)
@@ -162,6 +174,12 @@ it.each([
     const reset = pilot(0, 0)
     expect(reset.roll).toBeCloseTo(0, 2)
     expect(reset.center.x).toBeCloseTo(0, 2)
+    const handsOff = pilot(0, 0)
+    expect(handsOff.cruise).toBeGreaterThan(reset.cruise)
+    expect(handsOff.travel).toBe(reset.travel)
+    signal.still = true
+    expect(pilot(0, 0).cruise).toBe(handsOff.cruise)
+    signal.still = false
     signal.busy = true
     rendered.mockClear()
     next(now + 100)
