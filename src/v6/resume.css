@@ -1,0 +1,382 @@
+.brief {
+  --ink: #142b47;
+  --blue: #1456a0;
+  --line: #d8e1ec;
+  background: #eaf0f6;
+  min-height: 100svh;
+  color: var(--ink);
+  padding: 0 24px 72px;
+}
+.brief-top,
+.paper {
+  max-width: 1010px;
+  margin: auto;
+}
+.brief-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0;
+  font-size: 14px;
+  font-weight: 730;
+}
+.brief-top select {
+  margin-left: auto;
+  padding: 6px;
+}
+.brief-top button {
+  background: #153857;
+  color: #fff;
+  border-radius: 8px;
+  padding: 11px 16px;
+}
+.brief-top a:hover,
+.paper a:hover {
+  text-decoration: underline;
+  color: var(--blue);
+}
+.brief :is(a, button, select):focus-visible {
+  outline: 3px solid #388deb;
+  outline-offset: 3px;
+}
+.paper {
+  padding: clamp(30px, 5vw, 70px);
+  background: white;
+  border-top: 5px solid #20568c;
+  box-shadow: 0 14px 50px #0d335311;
+  line-height: 1.6;
+  font-size: 15px;
+}
+.paper p {
+  font-size: inherit;
+  max-width: none;
+  line-height: inherit;
+  margin: 0;
+  color: #263d54;
+}
+.identity,
+.cv-row {
+  display: grid;
+  grid-template-columns: 19% minmax(0, 1fr);
+  gap: 4%;
+  align-items: start;
+}
+.identity img {
+  width: 100%;
+  max-width: 145px;
+  height: auto;
+  border-radius: 7px;
+}
+.paper h1 {
+  font-size: clamp(32px, 4vw, 46px);
+  letter-spacing: -0.052em;
+  line-height: 1.1;
+  margin: 0;
+}
+.profession {
+  font-size: 21px;
+  color: var(--blue);
+  margin: 4px 0 12px;
+  font-weight: 630;
+}
+.identity dl {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 6px 15px;
+  margin: 0;
+  font-size: 14px;
+}
+.identity dl div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.identity dt {
+  font-weight: 730;
+  white-space: nowrap;
+}
+.identity dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.paper a {
+  display: inline-flex;
+  color: var(--blue);
+  gap: 4px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.profile-links {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 680;
+}
+.paper h2 {
+  color: #164876;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  margin: 32px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid #254a6f;
+  line-height: 1.3;
+}
+.paper h3,
+.paper h4 {
+  margin: 0;
+  line-height: 1.4;
+  letter-spacing: -0.018em;
+}
+.paper h3 {
+  font-size: 19px;
+  font-weight: 800;
+}
+.paper h4 {
+  font-size: 16px;
+}
+.date {
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 670;
+  color: #405671;
+  font-variant-numeric: tabular-nums;
+}
+.position {
+  color: #405671;
+  font-weight: 620;
+  margin-top: 3px;
+}
+.assignment {
+  margin-top: 18px;
+}
+.assignment strong,
+.stack {
+  font-size: 14px;
+}
+.stack {
+  color: #456684;
+  margin: 3px 0 6px;
+}
+.assignment ul {
+  margin: 4px 0 0;
+  padding-left: 19px;
+  color: #263d54;
+}
+.assignment li + li {
+  margin-top: 4px;
+}
+.assignment li::marker {
+  color: #236296;
+}
+.employment + .employment,
+.competency + .competency {
+  border-top: 1px solid var(--line);
+}
+.employment + .employment {
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.competency {
+  padding: 10px 0;
+}
+.competency a {
+  font-weight: 740;
+}
+@media (max-width: 940px) {
+  .identity dl {
+    grid-template-columns: 1fr;
+  }
+  .identity dt {
+    min-width: 100px;
+  }
+  .cv-row {
+    grid-template-columns: 24% minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .brief {
+    padding: 0 0 35px;
+  }
+  .brief-top {
+    font-size: 12px;
+    gap: 8px;
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .brief-top :is(button, a) {
+    gap: 5px;
+  }
+  .brief-top button {
+    padding: 10px;
+  }
+  .brief-top select {
+    padding: 3px;
+  }
+  .paper {
+    padding: 26px 6vw;
+    font-size: 14px;
+  }
+  .identity {
+    display: block;
+  }
+  .identity img {
+    width: 76px;
+    float: left;
+    margin-right: 16px;
+  }
+  .paper h1 {
+    font-size: clamp(23px, 6vw, 30px);
+    padding-top: 13px;
+  }
+  .profession {
+    font-size: 16px;
+  }
+  .identity dl {
+    clear: both;
+    padding-top: 18px;
+    font-size: 13px;
+  }
+  .identity dt {
+    min-width: 80px;
+  }
+  .identity dd {
+    flex: 1;
+  }
+  .cv-row {
+    display: block;
+  }
+  .paper h2 {
+    font-size: 15px;
+  }
+  .paper h3 {
+    font-size: 17px;
+  }
+  .date {
+    margin-bottom: 5px;
+  }
+  .stack {
+    font-size: 13px;
+  }
+  .assignment {
+    margin-top: 14px;
+  }
+  .profile-links {
+    font-size: 13px;
+  }
+  .brief-top svg {
+    width: 14px;
+  }
+}
+@page {
+  size: A4;
+  margin: 13mm 14mm;
+}
+@media print {
+  html:has(.brief),
+  body:has(.brief),
+  .brief {
+    background: white !important;
+    color: #142b47;
+    margin: 0;
+    padding: 0;
+  }
+  .brief {
+    min-height: 0;
+  }
+  .brief-top,
+  .cv-projects,
+  .paper svg,
+  .brief dialog,
+  #boot {
+    display: none !important;
+  }
+  .paper {
+    font:
+      9.5pt/1.38 Arial,
+      sans-serif;
+    padding: 0;
+    box-shadow: none;
+    border: 0;
+    max-width: none;
+  }
+  .identity,
+  .cv-row {
+    display: grid;
+    grid-template-columns: 19% minmax(0, 1fr);
+    gap: 3%;
+  }
+  .identity img {
+    width: 27mm;
+    margin: 0;
+    float: none;
+  }
+  .identity dl {
+    grid-template-columns: 1fr 1.35fr;
+    font-size: 9pt;
+    gap: 2px 9px;
+    padding: 0;
+  }
+  .identity dt {
+    min-width: 0;
+  }
+  .identity dd {
+    flex: auto;
+  }
+  .paper h1 {
+    font-size: 23pt;
+    padding: 0;
+  }
+  .profession {
+    font-size: 13pt;
+    margin: 2px 0 5px;
+  }
+  .profile-links {
+    font-size: 9pt;
+    margin-top: 5px;
+  }
+  .paper h2 {
+    font-size: 11pt;
+    margin: 13pt 0 6pt;
+    padding-bottom: 3pt;
+  }
+  .paper h3 {
+    font-size: 11pt;
+  }
+  .paper h4 {
+    font-size: 10pt;
+  }
+  .date,
+  .stack,
+  .assignment strong {
+    font-size: 9pt;
+  }
+  .stack {
+    margin: 1pt 0 3pt;
+  }
+  .assignment {
+    margin-top: 7pt;
+  }
+  .assignment li + li {
+    margin-top: 2pt;
+  }
+  .employment + .employment {
+    margin-top: 10pt;
+    padding-top: 10pt;
+  }
+  .competency {
+    padding: 5pt 0;
+  }
+  .paper :is(h2, h3, h4, .position, .stack) {
+    break-after: avoid;
+  }
+  .assignment,
+  .competency,
+  .identity {
+    break-inside: avoid;
+  }
+}

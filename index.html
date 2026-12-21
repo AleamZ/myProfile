@@ -1,25 +1,65 @@
 <!doctype html>
-<html lang="vi">
+<html data-edition="6" lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#071116" />
-    <title>Nguyen Tien Dat · Frontend Developer · The Developer Universe — AleamZ</title>
-    <meta name="description" content="Nguyen Tien Dat, frontend developer in Ho Chi Minh City. Explore React and TypeScript products, Unity games and an interactive Three.js workspace." />
-    <meta property="og:title" content="Nguyen Tien Dat · The Developer Universe" />
+    <title>Nguyen Tien Dat · Frontend Developer · The Engineering Universe — AleamZ</title>
+    <meta
+      name="description"
+      content="Nguyen Tien Dat, frontend developer in Ho Chi Minh City. Explore React and TypeScript products, Unity games and an interactive Three.js workspace."
+    />
+    <meta property="og:title" content="Nguyen Tien Dat · The Engineering Universe" />
     <link rel="canonical" href="https://www.aleamz.info.vn/" />
     <meta property="og:url" content="https://www.aleamz.info.vn/" />
     <meta property="og:type" content="website" />
-    <meta property="og:description" content="Explore my frontend work, 3D experiments and seven interactive project studies." />
+    <meta
+      property="og:description"
+      content="Explore my frontend work, 3D experiments and seven interactive project studies."
+    />
     <meta property="og:image" content="https://www.aleamz.info.vn/universe-preview.png" />
     <meta property="og:image:alt" content="Nguyen Tien Dat, Creative Frontend Developer" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Nguyen Tien Dat","jobTitle":"Frontend Developer","sameAs":["https://github.com/AleamZ","https://www.linkedin.com/in/aleamz/"]}</script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Nguyen Tien Dat",
+        "jobTitle": "Frontend Developer",
+        "sameAs": ["https://github.com/AleamZ", "https://www.linkedin.com/in/aleamz/"]
+      }
+    </script>
     <link rel="icon" type="image/png" href="/aleamz.png" />
     <link rel="icon" type="image/svg+xml" media="(prefers-color-scheme: light)" href="/logo.svg" />
   </head>
   <body style="margin: 0; background: #071116">
     <div id="root"></div>
-    <script type="module" src="/src/v5/main.tsx"></script>
+    <div
+      id="boot"
+      role="status"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: #06121c;
+        color: #cbf8ff;
+        display: grid;
+        place-content: center;
+        font: 600 17px system-ui;
+      "
+    >
+      <img
+        src="/aleamz.png"
+        width="56"
+        height="56"
+        style="border-radius: 50%; margin-bottom: 18px"
+        alt="AleamZ"
+      />The Engineering Universe<progress
+        style="margin-top: 16px; accent-color: #66eadc; width: 100%"
+        max="3"
+        value="0"
+      ></progress>
+    </div>
+    <script type="module" src="/src/v6/main.tsx"></script>
   </body>
 </html>

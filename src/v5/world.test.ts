@@ -34,6 +34,8 @@ afterEach(() => {
 
 it.each([
   [1440, 900],
+  [1442, 785],
+  [820, 1024],
   [3440, 1440],
   [390, 844],
 ])(
@@ -117,6 +119,20 @@ it.each([
       next((now += 50))
       const [stage, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
       const robot = stage.children.find((child) => child instanceof T.Group)!
+      if (p === 4) {
+        stage.updateMatrixWorld(true)
+        camera.updateMatrixWorld(true)
+        const music = stage.getObjectByName('Music Together')!
+        const disc = music.getObjectByName('Turntable')!
+        const bounds = new T.Box3()
+          .setFromObject(music, true)
+          .applyMatrix4(camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse))
+        expect(bounds.max.x).toBeLessThan(1)
+        expect(bounds.min.y).toBeGreaterThan(-1)
+        const deck = new T.Box3().setFromObject(disc, true)
+        const bot = new T.Box3().setFromObject(robot, true)
+        expect(deck.max.y).toBeLessThan(bot.min.y)
+      }
       if (j === 50) expect(stage.getObjectByName('Sales chart')?.visible).toBe(true)
       const tunnel = stage.getObjectByName('Quantum passage')!
       if ([6.4, 6.5, 6.6, 7.4, 7.5, 7.6].some((v) => Math.abs(v - p) < 0.001)) {

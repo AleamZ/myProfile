@@ -123,14 +123,18 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
     part(land, new T.OctahedronGeometry(0.09), i % 2 ? gold : grass, 0, 0, 0),
   )
   const bubbles = Array.from({ length: 26 }, () => hoop(sea, 0.065, 0.007, mint))
-  const vinyl = group(record, 0, -0.39, 0)
+  record.name = 'Music Together'
+  // Keep the turntable below the mascot, with the label facing up towards the camera.
+  const vinyl = group(record, 0, -1.22, 0)
+  vinyl.name = 'Turntable'
+  vinyl.scale.setScalar(0.88)
   disk(vinyl, rubber, 2.04, 0.14, 0, 0, 0, 'z')
   for (let i = 0; i < 22; i++) hoop(vinyl, 0.72 + i * 0.058, 0.008, edge).position.z = 0.075
   disk(vinyl, paint, 0.67, 0.04, 0, 0, 0.08, 'z')
   disk(vinyl, rubber, 0.12, 0.07, 0, 0, 0.1, 'z')
   box(vinyl, shine, 0.22, 0.08, 0.03, 0.014, 0, 0.41, 0.11)
   const bars = Array.from({ length: 42 }, (_, i) =>
-    box(record, led, 0.057, 1, 0.06, 0.026, (i - 20.5) * 0.14, -1.09, 1.37),
+    box(record, led, 0.057, 1, 0.06, 0.026, (i - 20.5) * 0.1, -2.58, 0.35),
   )
   const tunnel = quantumTunnel(studio, low)
   for (let i = 0; i < 3; i++) {
@@ -237,12 +241,12 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
       })
     }
     if (index === 4) {
-      vinyl.rotation.set(0.2, -0.48, t * 1.14, 'YXZ')
+      vinyl.rotation.set(-1.2, 0, t * 1.14, 'YXZ')
       bars.forEach(
         (o, i) =>
           (o.scale.y =
             0.08 +
-            0.87 * Math.pow(Math.abs(Math.cos(4 * t + i * 0.37) * Math.sin(i * 0.83 + t)), 1.4)),
+            0.68 * Math.pow(Math.abs(Math.cos(4 * t + i * 0.37) * Math.sin(i * 0.83 + t)), 1.4)),
       )
     }
     if (index === 5) {

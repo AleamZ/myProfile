@@ -50,6 +50,7 @@ export function motion(
   settings: { current: Settings },
   active: (i: number) => void,
   activateAI: (on: boolean) => void,
+  onReady?: () => void,
 ) {
   let still = settings.current.still
   const root = document.documentElement,
@@ -127,6 +128,13 @@ export function motion(
         },
         opt,
       )
+  }
+  for (const node of document.querySelectorAll('[data-greet]')) {
+    const greet = () => {
+      if (!still) signal.wave++
+    }
+    node.addEventListener('pointerenter', greet, opt)
+    node.addEventListener('focus', greet, opt)
   }
   const lenis = new Lenis({
     lerp: 0.095,
@@ -284,11 +292,27 @@ export function motion(
     'click',
     (e) => {
       const a = (e.target as Element).closest('a')
-      if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      if (
+        !a ||
+        a.target === '_blank' ||
+        e.defaultPrevented ||
+        still ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      )
+        return
       if (a.getAttribute('href')?.startsWith('#')) {
         const dest = document.getElementById(a.hash.slice(1))
         if (dest) {
           e.preventDefault()
+          if (a.hasAttribute('data-skip')) {
+            history.replaceState(null, '', a.hash)
+            lenis.scrollTo(dest, { immediate: true, force: true })
+            dest.focus({ preventScroll: true })
+            return
+          }
           const explore = a.hasAttribute('data-explore')
           if (explore && lenis.isScrolling === 'smooth' && lenis.userData.exploring) return
           history.replaceState(null, '', a.hash)
@@ -349,6 +373,7 @@ export function motion(
     disposed = false
   root.classList.remove('no-gl')
   const fail = () => {
+    onReady?.()
     root.classList.add('no-gl')
     measure()
   }
@@ -356,7 +381,10 @@ export function motion(
   else
     import('./world')
       .then(({ world }) => {
-        if (!disposed) release = world(canvas, signal, fail)
+        if (!disposed) {
+          release = world(canvas, signal, fail)
+          onReady?.()
+        }
       })
       .catch((err) => {
         console.error(err)

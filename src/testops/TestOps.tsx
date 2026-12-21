@@ -32,8 +32,7 @@ const labels = {
   ko: ['스튜디오 살펴보기', '제품 기능 미리보기', '데이터베이스', '보고서', '보안', '배포'],
 }
 
-const fromPortfolio = new URLSearchParams(location.search).get('from')
-const portfolioLink = fromPortfolio === 'v5' || fromPortfolio === 'v4' || fromPortfolio === 'v3' ? '/' + fromPortfolio + '/#testops' : '/#work'
+const portfolioLink = '/#testops'
 
 export default function TestOps() {
   const { lang: locale, setLang } = useLang()
