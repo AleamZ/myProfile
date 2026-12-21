@@ -30,6 +30,7 @@ export type Signal = {
   depth: number
   x: number
   y: number
+  piloting: boolean
   spin: number
   wave: number
   launch: number
@@ -74,6 +75,7 @@ export function motion(
     depth: 0,
     x: 0,
     y: 0,
+    piloting: false,
     spin: 0,
     wave: 0,
     launch: 0,
@@ -197,6 +199,7 @@ export function motion(
         signal.spin = origin + (e.clientX - start) * 0.014
         moved ||= Math.abs(e.clientX - start) > 3
       }
+      signal.piloting = e.pointerType === 'mouse' && !still && !settings.current.busy
       signal.x = e.clientX / innerWidth - 0.5
       signal.y = e.clientY / innerHeight - 0.5
       if (still || e.pointerType !== 'mouse') return
@@ -208,7 +211,14 @@ export function motion(
     },
     opt,
   )
-  document.addEventListener('pointerleave', () => (cursor.style.opacity = '0'), opt)
+  const releasePilot = () => {
+    signal.piloting = false
+    signal.x = signal.y = 0
+    cursor.style.opacity = '0'
+  }
+  document.addEventListener('pointerleave', releasePilot, opt)
+  window.addEventListener('blur', releasePilot, opt)
+  window.addEventListener('pointercancel', releasePilot, opt)
   document.querySelectorAll<HTMLElement>('.cta,.contactLink').forEach((a) => {
     a.addEventListener(
       'pointermove',

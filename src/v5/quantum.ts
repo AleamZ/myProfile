@@ -27,7 +27,8 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     // Extend the mouth to just behind the near plane, including ultrawide corners.
     float front=-center.z-.22;
     float z=mix(-23.,front,uv.y);
-    float angle=uv.x*6.2831853;
+    // Carry camera bank into the camera-facing tunnel walls.
+    float angle=uv.x*6.2831853+atan(modelViewMatrix[0].y,modelViewMatrix[0].x);
     float bend=z*.28+clock*.37+travel*.09;
     float radius=(2.83+.13*sin(angle*3.+bend)+.08*cos(angle*5.-1.5*bend));
     radius*=smoothstep(-25.,-8.,z);

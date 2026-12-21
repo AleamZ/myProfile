@@ -85,6 +85,7 @@ it.each([
       depth: 0.5,
       x: 0,
       y: 0,
+      piloting: false,
       spin: 0,
       wave: 0,
       launch: 0,
@@ -141,6 +142,26 @@ it.each([
       expect(Math.abs(center.x)).toBeLessThan(1)
       expect(Math.abs(center.y)).toBeLessThan(1)
     }
+    Object.assign(signal, { progress: 6.5, step: 6.5, piloting: true })
+    function pilot(x: number, y: number) {
+      Object.assign(signal, { x, y })
+      for (let j = 0; j < 32; j++) next((now += 50))
+      const [scene, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
+      const robot = scene.children.find((child) => child instanceof T.Group)!
+      return { center: robot.position.clone().project(camera), roll: camera.rotation.z }
+    }
+    const right = pilot(0.5, -0.5),
+      left = pilot(-0.5, 0.5)
+    expect(right.center.x).toBeGreaterThan(0.1)
+    expect(right.center.y).toBeGreaterThan(0.1)
+    expect(left.center.x).toBeLessThan(-0.1)
+    expect(left.center.y).toBeLessThan(-0.1)
+    expect(right.roll).toBeLessThan(-0.1)
+    expect(left.roll).toBeGreaterThan(0.1)
+    signal.piloting = false
+    const reset = pilot(0, 0)
+    expect(reset.roll).toBeCloseTo(0, 2)
+    expect(reset.center.x).toBeCloseTo(0, 2)
     signal.busy = true
     rendered.mockClear()
     next(now + 100)

@@ -123,6 +123,10 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     t = initial ? 3 : 0,
     yaw = 0,
     pitch = 0,
+    steerX = 0,
+    steerY = 0,
+    followX = 0,
+    followY = 0,
     spin = 0,
     wave = 0,
     at = initial ? (s.progress === 12 && !s.still ? 3 : -10) : 1.2,
@@ -286,9 +290,20 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       1.32 * unit * skill
     route.size = blend(blend(route.size, 0.399 * unit, deskMix), 0.215 * unit, skill)
     route.z = blend(route.z, 0.72 * unit, deskMix)
+    // The robot responds first. The chase camera catches up more slowly.
+    const control = s.piloting && !s.still && dive > 0
+    const response = 1 - Math.exp(-dt * 10)
+    const lag = 1 - Math.exp(-dt * 5)
+    steerX = blend(steerX, control ? T.MathUtils.clamp(s.x * 2, -1, 1) : 0, response)
+    steerY = blend(steerY, control ? T.MathUtils.clamp(-s.y * 2, -1, 1) : 0, response)
+    followX = blend(followX, steerX, lag)
+    followY = blend(followY, steerY, lag)
+    const horizontal = Math.min(width * 0.28, 2.55)
+    const camX = followX * horizontal * dive
+    const camY = followY * 1.78 * dive
     if (dive > 0) {
-      route.x = blend(route.x, x + arc * 0.52 * unit, dive)
-      route.y = blend(route.y, y - 0.56 * unit, dive)
+      route.x = blend(route.x, x + arc * 0.52 * unit + steerX * horizontal, dive)
+      route.y = blend(route.y, y - 0.56 * unit + steerY * 1.78, dive)
       route.z = blend(route.z, -9.5 + arc * 0.65, dive)
       route.size *= 1 - 0.1 * dive
     }
@@ -297,12 +312,16 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const bank = route.lean * direction
     const lens = 1.36 * zoom + 0.57 * route.arch + 0.4 * contact + dive * 8.3 - arc * 0.65
     camera.position.set(
-      yaw * 0.4 + route.x * 0.055 * route.arch,
-      -pitch * 0.38 + route.arch * 0.19,
+      (yaw * 0.4 + route.x * 0.055 * route.arch) * (1 - dive) + camX * 0.22,
+      (-pitch * 0.38 + route.arch * 0.19) * (1 - dive) + camY * 0.16,
       cameraZ - lens,
     )
-    camera.lookAt(route.x * 0.044 * route.arch, route.y * 0.055 * route.arch, 0)
-    camera.rotateZ(-bank * 0.033 + arc * 0.13)
+    camera.lookAt(
+      route.x * 0.044 * route.arch + camX * 0.36,
+      route.y * 0.055 * route.arch + camY * 0.34,
+      -9.5 * dive,
+    )
+    camera.rotateZ(-bank * 0.033 + arc * 0.13 - followX * dive * 0.16)
     stage.position.set(x, y, -6 * dive)
     stage.scale.setScalar(unit * (1 - deskMix) * (1 - s.education * 0.98) * (1 - space))
     stage.visible = deskMix < 0.998 && s.education < 0.995 && space < 0.998
@@ -312,9 +331,16 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const anticipation = route.anticipate * direction
     turn = blend(turn, (-side * 0.31 + yaw * 0.48) * (1 - space) + ai * 0.68 + bank * 0.77, k)
     root.rotation.set(
-      0.04 * Math.sin(t * 1.2) + tracking * 0.42 - 0.09 * bounce,
-      turn * (1 - dive) + spin + dive * Math.PI - arc * 0.16,
-      0.075 * side - 0.47 * bank + 0.033 * Math.cos(t) + space * 0.32 * Math.cos(orbitPhase),
+      0.04 * Math.sin(t * 1.2) +
+        tracking * 0.42 * (1 - dive) -
+        0.09 * bounce +
+        steerY * dive * 0.27,
+      turn * (1 - dive) + spin + dive * Math.PI - arc * 0.16 - steerX * dive * 0.33,
+      0.075 * side -
+        0.47 * bank * (1 - dive) +
+        steerX * dive * 0.48 +
+        0.033 * Math.cos(t) +
+        space * 0.32 * Math.cos(orbitPhase),
     )
     head.rotation.set(
       pitch +
