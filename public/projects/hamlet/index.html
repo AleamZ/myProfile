@@ -245,7 +245,9 @@
     </div>
   </dialog>
 <script>
-if (new URLSearchParams(location.search).get('from') === 'v4') {
+if (new URLSearchParams(location.search).get('from') === 'v5') {
+  document.querySelectorAll('a[href="/#work"]').forEach(a => a.href = '/v5/#hamlet')
+} else if (new URLSearchParams(location.search).get('from') === 'v4') {
   document.querySelectorAll('a[href="/#work"]').forEach(a => a.href = '/v4/#hamlet')
 } else if (new URLSearchParams(location.search).get('from') === 'v3') {
   document.querySelectorAll('a[href="/#work"]').forEach(a => a.href = '/v3/#hamlet')

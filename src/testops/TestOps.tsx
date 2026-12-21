@@ -33,7 +33,7 @@ const labels = {
 }
 
 const fromPortfolio = new URLSearchParams(location.search).get('from')
-const portfolioLink = fromPortfolio === 'v4' || fromPortfolio === 'v3' ? '/' + fromPortfolio + '/#testops' : '/#work'
+const portfolioLink = fromPortfolio === 'v5' || fromPortfolio === 'v4' || fromPortfolio === 'v3' ? '/' + fromPortfolio + '/#testops' : '/#work'
 
 export default function TestOps() {
   const { lang: locale, setLang } = useLang()
