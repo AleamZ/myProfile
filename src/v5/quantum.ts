@@ -1,0 +1,99 @@
+import * as T from 'three'
+import { ease } from '../v3/journey'
+
+// Tie both legs of the passage to scroll, so reversing scroll retraces the flight.
+export function passage(step: number) {
+  if (step <= 6 || step >= 8) return 0
+  return Math.sin(Math.PI * (step - 6)) ** 2
+}
+
+export function quantumTunnel(parent: T.Group, low: boolean) {
+  const uniforms = {
+    clock: { value: 0 },
+    travel: { value: 0 },
+    dive: { value: 0 },
+    fade: { value: 0 },
+    source: { value: new T.Color() },
+    destination: { value: new T.Color() },
+  }
+  const palette = ['#51bfff', '#b18aff', '#ffac56'].map((hex) => new T.Color(hex))
+  const material = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: T.AdditiveBlending,
+    vertexShader: `
+   uniform float clock,travel,dive;
+   varying vec2 tunnelUV;
+   void main(){
+    vec3 center=modelViewMatrix[3].xyz;
+    float unit=length(modelViewMatrix[0].xyz);
+    float z=mix(-23.,11.,uv.y);
+    float angle=uv.x*6.2831853;
+    float bend=z*.28+clock*.37+travel*.09;
+    float radius=(2.83+.13*sin(angle*3.+bend)+.08*cos(angle*5.-1.5*bend));
+    radius*=smoothstep(-25.,-8.,z);
+    vec2 ring=radius*vec2(cos(angle),sin(angle));
+    ring+=vec2(cos(bend),sin(bend))*.38*smoothstep(0.,14.,-z);
+    // Keep the vanishing point on the robot's side of the screen.
+    vec3 view=center*(1.+z/center.z);
+    view.xy+=ring*mix(unit,1.04,dive);
+    gl_Position=projectionMatrix*vec4(view,1.);
+    tunnelUV=vec2(uv.x,z);
+   }`,
+    fragmentShader: `
+   uniform float clock,travel,dive,fade;
+   uniform vec3 source,destination;
+   varying vec2 tunnelUV;
+   float hash(float n){return fract(sin(n*81.17+3.71)*4573.57);}
+   float beam(float x,float width){
+     float aa=max(.001,fwidth(x)*.7);
+     float d=abs(fract(x+.5)-.5);
+     return (1.-smoothstep(max(0.,width-aa),width+aa,d))*min(1.,width/aa);
+   }
+   void main(){
+    float a=tunnelUV.x,z=tunnelUV.y;
+    float track=z-travel-clock*.42;
+    float spiral=a+.009*z+.014*sin(z*.36+clock*.43)+.002*travel;
+    float lane=spiral*128.;
+    float seed=hash(mod(floor(lane),128.));
+    float ray=beam(lane-.5,.065)*smoothstep(.49,.95,seed);
+    float streak=fract((track-clock*(1.+seed*2.))*.073+seed);
+    float particles=ray*pow(max(0.,1.-streak),6.-4.*dive);
+    float ribs=track*.35+.09*sin(spiral*37.699+clock*.5);
+    float arcs=smoothstep(-.52,.19,sin(spiral*31.416+track*.58));
+    float edge=beam(ribs,.009)*(.15+.85*arcs);
+    float haze=exp(-abs(fract(ribs+.5)-.5)*13.)*arcs;
+    float strands=beam(spiral*9.-.06*track,.013)+beam(spiral*9.+.065*track,.008);
+    float gate=exp(-abs(z+1.8)*3.)*(.45+.55*arcs);
+    float core=smoothstep(9.,22.,-z);
+    vec3 hue=mix(source,destination,clamp(.13-z*.042+dive*.27,0.,1.));
+    vec3 col=hue*(edge*1.65+haze*.19+strands*.37+gate*1.3+.025+core*.28);
+    col+=mix(hue,vec3(1.),.64)*(particles*(1.8+dive*4.)+edge*.3+gate*.42);
+    float mask=smoothstep(-23.,-19.,z)*(1.-smoothstep(mix(-1.,5.,dive),mix(2.,10.,dive),z));
+    gl_FragColor=vec4(col,fade*mask);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`,
+  })
+  material.forceSinglePass = true
+  const mesh = new T.Mesh(new T.PlaneGeometry(1, 1, low ? 64 : 112, low ? 48 : 80), material)
+  mesh.name = 'Quantum passage'
+  mesh.frustumCulled = false
+  parent.add(mesh)
+  return (time: number, step: number, education: number) => {
+    const intensity = ease((step - 5.48) / 0.52) * (1 - ease(education)) * Number(step <= 8)
+    mesh.visible = intensity > 0.001
+    if (!mesh.visible) return
+    const distance = Math.min(2, Math.max(0, step - 6))
+    const k = Math.min(1, Math.floor(distance))
+    const f = distance - k
+    uniforms.clock.value = time
+    uniforms.dive.value = passage(step)
+    uniforms.fade.value = intensity
+    uniforms.travel.value = (k + f - Math.sin(2 * Math.PI * f) / (2 * Math.PI)) * 21
+    uniforms.source.value.copy(palette[k]).lerp(palette[k + 1], ease((f - 0.28) / 0.65))
+    uniforms.destination.value.copy(palette[k]).lerp(palette[k + 1], ease(f / 0.62))
+  }
+}

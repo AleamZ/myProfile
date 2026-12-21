@@ -1,3 +1,4 @@
+import { quantumTunnel } from './quantum'
 import { gameModels } from './gameModels'
 import * as T from 'three'
 import type { createMascot } from '../studio/mascot'
@@ -131,28 +132,7 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
   const bars = Array.from({ length: 42 }, (_, i) =>
     box(record, led, 0.057, 1, 0.06, 0.026, (i - 20.5) * 0.14, -1.09, 1.37),
   )
-  const tunnel = group(studio)
-  const markers = Array.from({ length: 12 }, (_, i) => {
-    const a = (i * Math.PI) / 6
-    const stripe = box(
-      tunnel,
-      mint,
-      0.012,
-      0.012,
-      20,
-      0.004,
-      3.12 * Math.cos(a),
-      3.12 * Math.sin(a),
-      -10,
-    )
-    return stripe
-  })
-  const loops = Array.from({ length: 16 }, (_, i) => {
-    const loop = group(tunnel)
-    hoop(loop, 3.12, i % 4 ? 0.014 : 0.034, i % 4 ? mint : paint)
-    star(loop, 3.12, 0, 0, 0.055)
-    return loop
-  })
+  const tunnel = quantumTunnel(studio, low)
   for (let i = 0; i < 3; i++) {
     const rail = hoop(skills, 2.6 + i * 0.14, 0.009, mint)
     rail.rotation.set(0.55 + i * 0.2, 0.13, i * 1.05, 'ZXY')
@@ -212,6 +192,7 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
     launch: number,
     width: number,
     follow: number,
+    education: number,
   ) {
     const index = Math.round(step)
     const amount = ease(1 - Math.abs(step - index) * 2)
@@ -268,16 +249,7 @@ export function scenery(m: ReturnType<typeof createMascot>, low: boolean) {
       flow(t)
       graph.rotation.set(t * 0.13, t * 0.24, 0)
     }
-    tunnel.rotation.z = (step - 6) * 0.78
-    tunnel.visible = index >= 6 && index <= 8
-    if (tunnel.visible) {
-      tunnel.scale.setScalar(Math.min(1, amount + Number(step >= 6 && step <= 8)))
-      markers.forEach((o) => (o.scale.z = 0.94 + 0.05 * Math.sin(t + depth)))
-      loops.forEach((o, i) => {
-        o.position.z = 1 - ((i * 1.48 + 48 - step * 6 - t * 0.35 + 2400) % 23.68)
-        o.rotation.z = i * 0.65 + t * 0.22
-      })
-    }
+    tunnel(t, step, education)
     skills.rotation.z = t * 0.13
     flap.rotation.x = -2.86 * ease((step - 10.58) / 0.4)
     letter.visible = launch < 0 || launch > 1.6

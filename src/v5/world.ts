@@ -1,3 +1,4 @@
+import { passage } from './quantum'
 import { buildLogo } from './logos'
 import { desk } from './desk'
 import { anchor, fly, idlePose, settle } from '../v4/flight'
@@ -18,9 +19,9 @@ const colors = [
   '#4ae2ff',
   '#fe8ac6',
   '#b7a0ff',
-  '#6fc3ff',
-  '#82ffe5',
-  '#ffbf82',
+  '#51bfff',
+  '#b18aff',
+  '#ffac56',
   '#74f8d8',
   '#55b7eb',
   '#67f7db',
@@ -250,7 +251,8 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     const x = mobile
       ? width * 0.09 * side * (1 - start) * (1 - skill) * (1 - s.education)
       : width * (0.24 + 0.012 * start) * side
-    const y = base
+    const dive = passage(step)
+    const y = base * (1 - dive)
     const contact = end * (1 - space)
     if (!s.still) orbitPhase += dt * 0.37 * space
     function dock(index: number) {
@@ -282,17 +284,23 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
       1.32 * unit * skill
     route.size = blend(blend(route.size, 0.399 * unit, deskMix), 0.215 * unit, skill)
     route.z = blend(route.z, 0.72 * unit, deskMix)
+    if (dive > 0) {
+      route.x = blend(route.x, x, dive)
+      route.y = blend(route.y, y, dive)
+      route.z = blend(route.z, -8.5, dive)
+      route.size *= 1 - 0.38 * dive
+    }
     const direction = Math.tanh(speed * 2.8)
     const tracking = route.arch * direction
     const bank = route.lean * direction
-    const lens = 1.36 * zoom + 0.57 * route.arch + 0.4 * contact
+    const lens = 1.36 * zoom + 0.57 * route.arch + 0.4 * contact + dive * 1.38
     camera.position.set(
       yaw * 0.4 + route.x * 0.055 * route.arch,
       -pitch * 0.38 + route.arch * 0.19,
       cameraZ - lens,
     )
     camera.lookAt(route.x * 0.044 * route.arch, route.y * 0.055 * route.arch, 0)
-    camera.rotateZ(-bank * 0.033)
+    camera.rotateZ(-bank * 0.033 + dive * 0.12)
     stage.position.set(x, y, 0)
     stage.scale.setScalar(unit * (1 - deskMix) * (1 - s.education * 0.98) * (1 - space))
     stage.visible = deskMix < 0.998 && s.education < 0.995 && space < 0.998
@@ -303,7 +311,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     turn = blend(turn, (-side * 0.31 + yaw * 0.48) * (1 - space) + ai * 0.68 + bank * 0.77, k)
     root.rotation.set(
       0.04 * Math.sin(t * 1.2) + tracking * 0.42 - 0.09 * bounce,
-      turn + spin,
+      turn + spin + dive * Math.PI,
       0.075 * side - 0.47 * bank + 0.033 * Math.cos(t) + space * 0.32 * Math.cos(orbitPhase),
     )
     head.rotation.set(
@@ -373,7 +381,7 @@ export function world(canvas: HTMLCanvasElement, s: Signal, failed: () => void) 
     led.color.set('#8effee').multiplyScalar(1.6 * boot)
     decor.dust.position.x = yaw * 1.3 - route.x * 0.14
     decor.dust.position.y = -pitch * 1.2 - route.y * 0.13
-    decor.update(t, step, s.depth, t - sent, width, Math.tanh(speed) + yaw)
+    decor.update(t, step, s.depth, t - sent, width, Math.tanh(speed) + yaw, s.education)
     camera.updateMatrixWorld()
     workspace.project(camera, w, h)
     satellites.forEach((entry, idx) => {

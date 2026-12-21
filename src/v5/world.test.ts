@@ -112,6 +112,13 @@ it.each([
       next((now += 50))
       const [stage, camera] = rendered.mock.lastCall as [T.Scene, T.Camera]
       const robot = stage.children.find((child) => child instanceof T.Group)!
+      const tunnel = stage.getObjectByName('Quantum passage')!
+      if (p === 6.5 || p === 7.5) {
+        expect(tunnel.visible).toBe(true)
+        expect(robot.position.z).toBeLessThan(-8)
+      }
+      if (p === 6 || p === 7 || p === 8) expect(robot.position.z).toBeCloseTo(0)
+      if (p <= 5 || p >= 9) expect(tunnel.visible).toBe(false)
       if (p === 10) {
         for (const tech of planets) {
           const logo = stage.getObjectByName(tech.name) as T.Mesh
