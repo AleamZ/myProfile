@@ -199,7 +199,7 @@ it('keeps the last picture until the next frame when the canvas changes size', a
   // Too early for a regular frame on this tier, but an erased canvas may not wait.
   await page.frames(1, 5)
   expect(gpu.resized).toHaveBeenCalledTimes(1)
-  expect(gpu.drawn.mock.invocationCallOrder.at(-1)).toBeGreaterThan(
+  expect(Math.max(...gpu.drawn.mock.invocationCallOrder)).toBeGreaterThan(
     gpu.resized.mock.invocationCallOrder[0],
   )
   page.dispose()
