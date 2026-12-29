@@ -16,18 +16,34 @@ export function compassRelief() {
   return geometry
 }
 
-export function greenwichMedallion(m: ReturnType<typeof createMascot>) {
+export function greenwichMedallion(
+  m: Pick<ReturnType<typeof createMascot>, 'scene' | 'group' | 'disk' | 'part'>,
+  // Metal and clear coat need an environment map to reflect.
+  studio = false,
+) {
   const badge = m.group(m.scene)
-  const blue = new T.MeshStandardMaterial({
-    color: '#293882',
-    roughness: 0.38,
-    metalness: 0.16,
-    emissive: '#0a1032',
+  const blue = studio
+    ? new T.MeshPhysicalMaterial({
+        color: '#22399c',
+        roughness: 0.3,
+        metalness: 0.55,
+        clearcoat: 1,
+        clearcoatRoughness: 0.1,
+      })
+    : new T.MeshStandardMaterial({
+        color: '#293882',
+        roughness: 0.38,
+        metalness: 0.16,
+        emissive: '#0a1032',
+      })
+  const rim = new T.MeshStandardMaterial({
+    color: '#efb865',
+    roughness: studio ? 0.16 : 0.24,
+    metalness: studio ? 1 : 0.7,
   })
-  const rim = new T.MeshStandardMaterial({ color: '#efb865', roughness: 0.24, metalness: 0.7 })
   const enamel = new T.MeshStandardMaterial({
     color: '#ffffff',
-    emissive: '#505873',
+    emissive: studio ? '#1a2038' : '#505873',
     roughness: 0.3,
     metalness: 0.12,
   })
@@ -51,7 +67,9 @@ export function greenwichMedallion(m: ReturnType<typeof createMascot>) {
     badge.scale.setScalar(1.28 * unit * amount)
     badge.rotation.set(
       0.07 * Math.sin(t * 0.92) + pitch * 0.18,
-      0.19 * Math.sin(t * 0.78) + yaw * 0.32 + (1 - amount) * 1.2,
+      (studio ? 0.3 * Math.sin(t * 0.78) - 0.2 : 0.19 * Math.sin(t * 0.78)) +
+        yaw * 0.32 +
+        (1 - amount) * 1.2,
       0,
     )
   }

@@ -45,15 +45,21 @@ export default function Study({ index, close }: { index: number; close: () => vo
         <h2>{p.name}</h2>
         {p.id !== 'guilink' && <p>{p.blurb[lang]}</p>}
         <div className="actions">
-          <a className="cta" href={p.href} target="_blank" rel="noopener noreferrer">
-            {isWebsite(p.id)
-              ? t('Truy cập website', 'Visit website', '웹사이트 방문')
-              : index < 3
-                ? t('Mở sản phẩm', 'Explore product', '제품 보기')
-                : 'Live demo'}{' '}
-            <ArrowUpRight />
-          </a>
-          {p.repoUrl && <a href={p.repoUrl}>GitHub ↗</a>}
+          {p.href && (
+            <a className="cta" href={p.href} target="_blank" rel="noopener noreferrer">
+              {isWebsite(p.id)
+                ? t('Truy cập website', 'Visit website', '웹사이트 방문')
+                : index < 3
+                  ? t('Mở sản phẩm', 'Explore product', '제품 보기')
+                  : 'Live demo'}{' '}
+              <ArrowUpRight />
+            </a>
+          )}
+          {p.repoUrl && (
+            <a className={p.href ? undefined : 'cta'} href={p.repoUrl}>
+              GitHub ↗
+            </a>
+          )}
         </div>
         <p className="responsibility">{role}</p>
         <Product key={p.id} index={index} />

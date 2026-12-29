@@ -38,8 +38,17 @@ it('keeps the chapter map, V6 product links and interactive AI approval', () => 
   expect(screen.getByLabelText('Recruiter mode')).toHaveAttribute('href', '?mode=recruiter')
   expect(document.querySelector('a[href^="/v4/"]')).toBeNull()
   expect(screen.getByText(/Skip tunnels/)).toHaveAttribute('href', '#education')
-  for (const p of works)
-    expect(document.querySelector('#' + p.id + ' .launch')).toHaveAttribute('href', p.href)
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Nguyen Tien Dat.')
+  for (const p of works) {
+    const launch = document.querySelector('#' + p.id + ' .launch')
+    if (p.href) expect(launch).toHaveAttribute('href', p.href)
+    else expect(launch).toBeNull()
+  }
+  // GenFlow has no hosted demo, so its card must not offer one but still links the repository.
+  expect(within(document.getElementById('genflow')!).getByText('GitHub ↗')).toHaveAttribute(
+    'href',
+    'https://github.com/AleamZ/GenFlow',
+  )
   const project = within(document.getElementById('guilink')!)
   fireEvent.click(project.getByText('Try it'))
   expect(project.getByText('Back to 3D')).toHaveAttribute('aria-expanded', 'true')
@@ -53,6 +62,28 @@ it('keeps the chapter map, V6 product links and interactive AI approval', () => 
   expect(ai.getByText(/Simulation approved/)).toBeDisabled()
   fireEvent.click(ai.getByText('Replay'))
   expect(ai.queryByText(/Simulation approved/)).toBeNull()
+})
+it('moves keyboard focus for the skip link, the chapter list and an opened demo', () => {
+  const scrolled = vi.fn()
+  HTMLElement.prototype.scrollIntoView = scrolled
+  mount(<Universe ready={vi.fn()} />)
+  fireEvent.click(screen.getByText('Skip to content'))
+  expect(document.getElementById('home')).toHaveFocus()
+
+  const toggle = screen.getByLabelText('Navigation and graphics', { selector: 'button' })
+  fireEvent.click(toggle)
+  expect(screen.getByRole('complementary', { name: 'Navigation and graphics' })).toBeVisible()
+  expect(document.querySelector('.jump-list a[aria-current]')).toHaveFocus()
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(document.querySelector('.jump-list')).toBeNull()
+  expect(toggle).toHaveFocus()
+
+  // A chapter that is not at its resting position is scrolled there when its demo opens.
+  const section = document.getElementById('guilink')!
+  section.getBoundingClientRect = () => ({ top: -170 }) as DOMRect
+  fireEvent.click(within(section).getByText('Try it'))
+  expect(scrolled).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+  expect(scrolled.mock.contexts[0]).toBe(section)
 })
 it.each(['vi', 'en', 'ko'])('presents a lightweight resume in %s', (lang) => {
   localStorage.setItem('pp-lang', lang)

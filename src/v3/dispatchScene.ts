@@ -150,6 +150,8 @@ export async function drawBoard(board: HTMLDivElement) {
     })
     draw(oldTime, oldIndex)
   }
+  // Build the shaders in the background first. Drawing right away would hold up the scroll.
+  await renderer.compileAsync?.(scene, camera)
   const ro = new ResizeObserver(resize)
   ro.observe(board)
   resize()

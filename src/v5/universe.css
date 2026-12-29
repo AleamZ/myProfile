@@ -445,7 +445,13 @@ dialog::backdrop {
   color: inherit;
 }
 
-/* Keep the view clear during flight, while allowing keyboard navigation. */
+/* Keep the view clear during flight, while allowing keyboard navigation.
+   Not inherited: motion.ts sets it on the faded elements, and their content need not restyle. */
+@property --flight {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 :is([data-version='5'],[data-version='6']) .career:not(:focus-within) {
   opacity: calc(1 - var(--flight, 0));
 }

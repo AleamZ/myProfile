@@ -15,9 +15,9 @@ export function dodgeGame(scene: T.Scene) {
   })
   const wire = new T.MeshBasicMaterial({ color: '#ff603c', wireframe: true, toneMapped: false })
   const edge = new T.MeshBasicMaterial({ color: '#ffb05c', toneMapped: false })
-  const circle = new T.TorusGeometry(1, 0.026, 6, 48)
+  const circle = new T.TorusGeometry(1, 0.036, 8, 56)
   const warning = new T.MeshBasicMaterial({
-    color: '#ff684c',
+    color: '#ff1f3d',
     transparent: true,
     opacity: 0.85,
     depthWrite: false,

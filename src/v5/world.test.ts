@@ -100,6 +100,8 @@ it.each([
       still: false,
       angle: 0,
       tiles: Array(11).fill(panel),
+      tap: 0,
+      near: false,
     }
     const firstFrame = vi.fn()
     const dispose = world(

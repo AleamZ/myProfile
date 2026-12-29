@@ -85,6 +85,16 @@ export default function Universe({ ready }: { ready: () => void }) {
     const el = trigger.current
     if (el) requestAnimationFrame(() => el.focus({ preventScroll: true }))
   }
+  const consoleOpener = useRef<Element | null>(null)
+  function openConsole() {
+    consoleOpener.current = document.activeElement
+    setConsole(true)
+  }
+  function closeConsole() {
+    setConsole(false)
+    const el = consoleOpener.current
+    if (el instanceof HTMLElement) requestAnimationFrame(() => el.focus({ preventScroll: true }))
+  }
   const [job, setJob] = useState('')
   const tr = words(lang)
   const [quality, qualityTo] = useState(() => {
@@ -134,8 +144,33 @@ export default function Universe({ ready }: { ready: () => void }) {
     }
   }, [busy])
   useEffect(() => {
-    setPreview(-1)
+    // Leaving a chapter closes its demo; arriving at the demo's own chapter keeps it open.
+    setPreview((open) => (open >= 0 && chapters[active] === works[open].id ? open : -1))
   }, [active])
+  useEffect(() => {
+    if (preview < 0) return
+    // The demo panel is positioned inside its chapter. Bring the chapter to its resting
+    // position, or the panel's top and close button can sit under the fixed header.
+    const section = document.getElementById(works[preview].id)
+    if (section && Math.abs(section.getBoundingClientRect().top) > 8)
+      section.scrollIntoView({
+        behavior: settings.current.still ? 'instant' : 'smooth',
+        block: 'start',
+      })
+  }, [preview])
+  const jump = useRef<HTMLElement>(null)
+  const pickerButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!picker) return
+    // Keyboard users land on the current chapter, and get the trigger back when it closes.
+    const list = jump.current
+    const opener = pickerButton.current
+    list?.querySelector<HTMLElement>('a[aria-current]')?.focus()
+    return () => {
+      const el = document.activeElement
+      if (!el || el === document.body || list?.contains(el)) opener?.focus()
+    }
+  }, [picker])
   const jumpNames = [
     tr('Trang đầu', 'Home', '홈'),
     'Workspace',
@@ -180,6 +215,20 @@ export default function Universe({ ready }: { ready: () => void }) {
   )
   return (
     <div data-version="6" className={paused ? 'still' : ''} data-dialog={busy} data-zoom={job}>
+      <a
+        className="skip-link"
+        href={'#' + chapters[active]}
+        onClick={(e) => {
+          // Moves focus past the header into the chapter on screen, without scrolling away.
+          e.preventDefault()
+          const section = document.getElementById(chapters[active])
+          if (!section) return
+          section.tabIndex = -1
+          section.focus({ preventScroll: true })
+        }}
+      >
+        {tr('Bỏ qua tới nội dung', 'Skip to content', '본문으로 건너뛰기')}
+      </a>
       <canvas aria-hidden ref={canvas} />
       <div className="fallback" />
       <header>
@@ -198,6 +247,7 @@ export default function Universe({ ready }: { ready: () => void }) {
             <span>{tr('Tuyển dụng', 'Recruiter', '채용')}</span>
           </a>
           <button
+            ref={pickerButton}
             className="navigator"
             aria-expanded={picker}
             aria-label={tr('Điều hướng và đồ họa', 'Navigation and graphics', '탐색 및 그래픽')}
@@ -243,7 +293,12 @@ export default function Universe({ ready }: { ready: () => void }) {
         </div>
       </header>
       {picker && (
-        <aside className="jump-list" data-lenis-prevent>
+        <aside
+          ref={jump}
+          className="jump-list"
+          aria-label={tr('Điều hướng và đồ họa', 'Navigation and graphics', '탐색 및 그래픽')}
+          data-lenis-prevent
+        >
           <label>
             <SlidersHorizontal size={17} />
             {tr('Đồ họa', 'Graphics', '그래픽')}
@@ -283,7 +338,7 @@ export default function Universe({ ready }: { ready: () => void }) {
           ))}
         </aside>
       )}
-      {consoleOpen && <Console close={() => setConsole(false)} />}
+      {consoleOpen && <Console close={closeConsole} />}
       {study >= 0 && (
         <Suspense fallback={<div role="status">…</div>}>
           <Study
@@ -320,6 +375,8 @@ export default function Universe({ ready }: { ready: () => void }) {
                     {name}
                     {i === 1 && <em>.</em>}
                   </b>
+                  {/* Keeps the two lines apart in the heading's text ("Nguyen Tien Dat."). */}
+                  {i === 0 && ' '}
                 </span>
               ))}
             </h1>
@@ -369,7 +426,7 @@ export default function Universe({ ready }: { ready: () => void }) {
             </span>
           </button>
         </section>
-        <Workspace open={() => setConsole(true)} rgb={() => lights((n) => n + 1)} />
+        <Workspace open={openConsole} rgb={() => lights((n) => n + 1)} />
         {works.map((p, i) => (
           <section key={p.id} id={p.id} className="project" data-preview={i === preview}>
             {i === 0 && <span className="anchor" id="work" />}
@@ -401,23 +458,25 @@ export default function Universe({ ready }: { ready: () => void }) {
                 <a href={'#case/' + p.id}>
                   {tr('Case study', 'Case study', '사례 연구')} <ArrowUpRight />
                 </a>
-                <a
-                  className="launch"
-                  href={p.href}
-                  target={isWebsite(p.id) || p.href.startsWith('https:') ? '_blank' : undefined}
-                  rel={
-                    isWebsite(p.id) || p.href.startsWith('https:')
-                      ? 'noopener noreferrer'
-                      : undefined
-                  }
-                >
-                  {isWebsite(p.id)
-                    ? tr('Truy cập website', 'Visit website', '웹사이트 방문')
-                    : i < 3
-                      ? c[0]
-                      : t.modal.live}
-                  <ArrowUpRight />
-                </a>
+                {p.href && (
+                  <a
+                    className="launch"
+                    href={p.href}
+                    target={isWebsite(p.id) || p.href.startsWith('https:') ? '_blank' : undefined}
+                    rel={
+                      isWebsite(p.id) || p.href.startsWith('https:')
+                        ? 'noopener noreferrer'
+                        : undefined
+                    }
+                  >
+                    {isWebsite(p.id)
+                      ? tr('Truy cập website', 'Visit website', '웹사이트 방문')
+                      : i < 3
+                        ? c[0]
+                        : t.modal.live}
+                    <ArrowUpRight />
+                  </a>
+                )}
                 {p.repoUrl && <a href={p.repoUrl}>GitHub ↗</a>}
               </div>
             </div>

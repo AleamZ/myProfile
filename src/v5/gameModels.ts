@@ -51,7 +51,12 @@ function free(model: T.Group) {
   })
 }
 
-export function gameModels(island: T.Group, sea: T.Group) {
+/** `admit` receives each model with its copies as it lands, to prepare it before it is drawn. */
+export function gameModels(
+  island: T.Group,
+  sea: T.Group,
+  admit: (...copies: T.Object3D[]) => void = () => {},
+) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const assets: T.Group[] = []
   const swimmers: { fish: T.Group; mixer: T.AnimationMixer; i: number }[] = []
@@ -85,13 +90,15 @@ export function gameModels(island: T.Group, sea: T.Group) {
       hamlet = true
       for (const [name, placements] of Object.entries(village)) {
         load(name, ({ scene }) => {
-          placements.forEach(([x, z, scale, heading], i) => {
+          const copies = placements.map(([x, z, scale, heading], i) => {
             const prop = i ? scene.clone() : scene
             prop.position.set(x, 0.15, z)
             prop.rotation.y = heading
             prop.scale.setScalar(scale)
             island.add(prop)
+            return prop
           })
+          admit(...copies)
         })
       }
     }
@@ -102,6 +109,7 @@ export function gameModels(island: T.Group, sea: T.Group) {
           const fish = new T.Group()
           fish.add(scene)
           sea.add(fish)
+          admit(fish)
           fish.scale.setScalar(scale)
           const mixer = new T.AnimationMixer(scene)
           mixer.clipAction(animations[0]).play()

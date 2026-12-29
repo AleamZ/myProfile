@@ -44,6 +44,10 @@ export type Signal = {
   still: boolean
   angle: number
   tiles: HTMLElement[]
+  // Clicks outside any control. The world decides whether one landed on the robot.
+  tap: number
+  // Written by the world: the pointer is over the robot.
+  near: boolean
 }
 export function motion(
   canvas: HTMLCanvasElement,
@@ -56,6 +60,9 @@ export function motion(
   const root = document.documentElement,
     qs = (s: string) => document.querySelector<HTMLElement>(s)!
   const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section'))
+  // Written directly: an inherited custom property would restyle the whole page on every frame.
+  const meter = document.querySelector<HTMLElement>('.meter i'),
+    veiled = document.querySelectorAll<HTMLElement>('.career, header, footer')
   const drag = qs('.drag'),
     orbit = qs('.orbit'),
     buttons = Array.from(orbit.querySelectorAll('button'))
@@ -92,6 +99,8 @@ export function motion(
     still,
     angle: 0,
     tiles: buttons,
+    tap: 0,
+    near: false,
   }
   const abort = new AbortController(),
     opt = { signal: abort.signal }
@@ -156,27 +165,34 @@ export function motion(
         })
       sections.forEach((s, i) => {
         const el = s.querySelector('.copy')
+        if (!el) return
         if (i)
-          gsap.fromTo(
-            el,
-            { opacity: 0, y: 65 },
-            {
-              opacity: 1,
-              y: 0,
-              ease: 'power2.out',
-              immediateRender: false,
-              scrollTrigger: { trigger: s, start: 'top 88%', end: 'top 32%', scrub: true },
-            },
-          )
+          // Lines rise one after another; the heading unmasks from its baseline.
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: s, start: 'top 90%', end: 'top 22%', scrub: 0.35 },
+            })
+            .fromTo(
+              [...el.children],
+              { opacity: 0, y: (n) => 54 + n * 16 },
+              { opacity: 1, y: 0, ease: 'power3.out', duration: 1, stagger: 0.13 },
+            )
+            .fromTo(
+              el.querySelector('h2'),
+              { clipPath: 'inset(-10% -5% 100% -5%)' },
+              { clipPath: 'inset(-10% -5% -20% -5%)', ease: 'power2.out', duration: 0.9 },
+              0.13,
+            )
         if (i < sections.length - 1)
           gsap.fromTo(
             el,
-            { filter: 'blur(0px)', translateX: 0 },
+            { opacity: 1, translateY: 0 },
             {
-              filter: 'blur(6px)',
-              translateX: i > 1 && i % 2 === 0 ? 60 : -60,
+              opacity: 0,
+              translateY: -46,
+              ease: 'power1.in',
               immediateRender: false,
-              scrollTrigger: { trigger: s, start: 'bottom 52%', end: 'bottom 5%', scrub: true },
+              scrollTrigger: { trigger: s, start: 'bottom 58%', end: 'bottom 14%', scrub: true },
             },
           )
       })
@@ -184,6 +200,9 @@ export function motion(
   let ctx = reveal(true)
   let start = 0,
     origin = 0,
+    fling = 0,
+    released = 0,
+    grabbed = 0,
     down = false,
     moved = false
   drag.addEventListener(
@@ -191,17 +210,36 @@ export function motion(
     (e) => {
       start = e.clientX
       origin = signal.spin
+      fling = 0
       down = true
       moved = false
       drag.setPointerCapture(e.pointerId)
     },
     opt,
   )
-  drag.addEventListener('lostpointercapture', () => (down = false), opt)
   drag.addEventListener(
-    'click',
+    'lostpointercapture',
     () => {
-      if (!moved) signal.wave++
+      down = false
+      released = performance.now()
+      // Holding still before letting go means no throw.
+      if (released - grabbed > 80) fling = 0
+    },
+    opt,
+  )
+  window.addEventListener(
+    'click',
+    (e) => {
+      const node = e.target as Element
+      const onDrag = !!node.closest('.drag')
+      // Keyboard activation has no position: the robot simply waves.
+      if (onDrag && e.detail === 0) signal.wave++
+      if (still || e.detail === 0 || (onDrag && moved)) return
+      if (!onDrag && node.closest('a,button,select,input,label,summary,dialog,aside,header,footer'))
+        return
+      signal.x = e.clientX / innerWidth - 0.5
+      signal.y = e.clientY / innerHeight - 0.5
+      signal.tap++
     },
     opt,
   )
@@ -209,7 +247,10 @@ export function motion(
     'pointermove',
     (e) => {
       if (down) {
-        signal.spin = origin + (e.clientX - start) * 0.014
+        const spin = origin + (e.clientX - start) * 0.014
+        fling += ((spin - signal.spin) * 60 - fling) * 0.35
+        signal.spin = spin
+        grabbed = performance.now()
         moved ||= Math.abs(e.clientX - start) > 3
       }
       signal.piloting = e.pointerType === 'mouse' && !still && !settings.current.busy
@@ -342,7 +383,8 @@ export function motion(
     },
     opt,
   )
-  let transmitting = false
+  let transmitting = false,
+    pointing = false
   let phase = 0,
     previous = 0
   let tops: number[] = [],
@@ -352,12 +394,15 @@ export function motion(
     ow = 0,
     oh = 0
   let ends: number[] = []
+  let full = 0,
+    veil = 0
   let previousY = scrollY
   function measure() {
     tops = sections.map((el) => el.offsetTop)
     ends = sections.map((el, i) => tops[i] + el.offsetHeight)
     width = root.clientWidth
     height = innerHeight
+    full = document.body.scrollHeight
     ow = orbit.offsetWidth
     oh = orbit.offsetHeight
     lenis?.resize()
@@ -367,8 +412,37 @@ export function motion(
   sections.forEach((s) => observer.observe(s))
   window.addEventListener('resize', measure, opt)
   measure()
-  if (location.hash && scrollY < 2)
+  // The page is still empty when the browser restores the position itself. The chapter and the
+  // offset inside it also survive a change of layout, and win over a chapter link used earlier.
+  const memory = 'v6-scroll'
+  let restored = false
+  try {
+    const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+    const [index, offset] = (sessionStorage.getItem(memory) ?? '').split(':').map(Number)
+    const back = /reload|back/.test(visit?.type ?? '') && !location.hash.startsWith('#case/')
+    if (back && scrollY < 2 && index in tops && offset >= 0) {
+      const top = Math.min(tops[index] + offset, ends[index])
+      window.scrollTo({ top, behavior: 'instant' })
+      restored = true
+    }
+    sessionStorage.removeItem(memory)
+  } catch {
+    /* storage is optional */
+  }
+  if (!restored && location.hash && scrollY < 2)
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  window.addEventListener(
+    'pagehide',
+    () => {
+      try {
+        const index = Math.max(0, tops.filter((top) => top <= scrollY).length - 1)
+        sessionStorage.setItem(memory, index + ':' + Math.round(scrollY - tops[index]))
+      } catch {
+        /* storage is optional */
+      }
+    },
+    opt,
+  )
   let release: (() => void) | undefined,
     disposed = false
   root.classList.remove('no-gl')
@@ -377,9 +451,12 @@ export function motion(
     root.classList.add('no-gl')
     measure()
   }
+  // Creating the context can take a second. Download the scene meanwhile.
+  const stage = import('../v6/stage/world')
+  stage.catch(() => {})
   if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) fail()
   else
-    import('./world')
+    stage
       .then(({ world }) => {
         if (!disposed) {
           release = world(canvas, signal, fail, onReady)
@@ -442,7 +519,10 @@ export function motion(
     if (raw < 1) signal.bases[0] = homeY + (signal.bases[0] - homeY) * raw
     if (still) signal.step = Math.round(signal.step)
     const dive = root.classList.contains('no-gl') ? 0 : passage(signal.step)
-    root.style.setProperty('--flight', String(dive))
+    if (dive !== veil) {
+      veil = dive
+      for (const el of veiled) el.style.setProperty('--flight', String(dive))
+    }
     root.classList.toggle('in-transit', dive > 0.94)
     const i = Math.round(raw)
     const inRange = Math.abs(progress - 11) < 0.21
@@ -451,7 +531,7 @@ export function motion(
       activateAI(inRange)
     }
     const current = sections[i]
-    const next = tops[i + 1] ?? document.body.scrollHeight
+    const next = tops[i + 1] ?? full
     signal.depth = clamp((y + h / 2 - tops[i]) / (next - tops[i]))
     signal.offset = width <= 760 ? (next - y) / h - (i === 13 ? 0.24 : 0.25) : 0.5
     signal.zoom = !!current.querySelector('.details[aria-expanded=true]')
@@ -459,9 +539,26 @@ export function motion(
       active(i)
       last = i
     }
-    root.style.setProperty('--progress', String(y / Math.max(1, document.body.scrollHeight - h)))
+    if (meter) meter.style.transform = 'scaleX(' + clamp(y / Math.max(1, full - h)) + ')'
     const elapsed = Math.min(0.05, time - previous)
     previous = time
+    if (!down) {
+      // A released robot keeps turning, then comes back to face the visitor.
+      if (still) fling = 0
+      signal.spin += fling * elapsed
+      fling *= Math.exp(-elapsed * 2.2)
+      const since = performance.now() - released - 1200
+      if (since > 0) {
+        const front = Math.round(signal.spin / (Math.PI * 2)) * Math.PI * 2
+        const rate = 2.4 * ease(since / 1400)
+        signal.spin += (front - signal.spin) * (still ? 0 : 1 - Math.exp(-elapsed * rate))
+        if (Math.abs(front - signal.spin) < 0.0005) signal.spin = front
+      }
+    }
+    if (pointing !== (signal.near && !still)) {
+      pointing = !pointing
+      root.classList.toggle('near-robot', pointing)
+    }
     if (Math.abs(signal.step - 9) < 1 || time === 0) {
       signal.focus = buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true')
       signal.look = buttons.findIndex((b) => b.matches(':hover,:focus-visible'))
@@ -488,8 +585,8 @@ export function motion(
   tick(0)
   gsap.ticker.add(tick)
   return () => {
-    root.style.removeProperty('--flight')
-    root.classList.remove('in-transit')
+    for (const el of veiled) el.style.removeProperty('--flight')
+    root.classList.remove('in-transit', 'near-robot')
     disposed = true
     abort.abort()
     observer.disconnect()

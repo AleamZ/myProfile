@@ -13,6 +13,13 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     destination: { value: new T.Color() },
   }
   const palette = ['#51bfff', '#b18aff', '#ffac56'].map((hex) => new T.Color(hex))
+  // Violet and amber meet in a dusty brown, so that crossing goes through a hot magenta.
+  const via = new T.Color('#ff4f9a')
+  const blend = (out: T.Color, k: number, x: number) => {
+    if (k === 0) out.copy(palette[0]).lerp(palette[1], x)
+    else if (x < 0.5) out.copy(palette[1]).lerp(via, x * 2)
+    else out.copy(via).lerp(palette[2], x * 2 - 1)
+  }
   const material = new T.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -32,7 +39,7 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     float angle=uv.x*6.2831853+atan(modelViewMatrix[0].y,modelViewMatrix[0].x);
     float bend=z*.28+clock*.37+travel*.09;
     float radius=(2.83+.13*sin(angle*3.+bend)+.08*cos(angle*5.-1.5*bend));
-    radius*=smoothstep(-25.,-8.,z);
+    radius*=smoothstep(-23.,-8.,z);
     vec2 ring=radius*vec2(cos(angle),sin(angle));
     ring+=vec2(cos(bend),sin(bend))*.38*smoothstep(0.,14.,-z);
     // Keep the vanishing point on the robot's side of the screen.
@@ -74,8 +81,8 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     float filaments=beam(spiral*42.+.1*sin(track*.6),.018);
     col+=dive*hue*(.055+wall*(.13+filaments*.6+haze*.5));
     col+=dive*vec3(.64,.87,1.)*pow(core,4.)*.75;
-    float mask=smoothstep(-23.,-21.,z)*(1.-smoothstep(-1.+13.*dive,2.+13.*dive,z));
-    gl_FragColor=vec4(col,fade*mask);
+    float mask=1.-smoothstep(-1.+13.*dive,2.+13.*dive,z);
+    gl_FragColor=vec4(col*(1.-.34*dive),fade*mask);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`,
@@ -109,7 +116,7 @@ export function quantumTunnel(parent: T.Group, low: boolean) {
     uniforms.dive.value = dive
     uniforms.fade.value = intensity
     uniforms.travel.value = (k + f - (0.35 * Math.sin(2 * Math.PI * f)) / (2 * Math.PI)) * 29
-    uniforms.source.value.copy(palette[k]).lerp(palette[k + 1], ease((f - 0.28) / 0.65))
-    uniforms.destination.value.copy(palette[k]).lerp(palette[k + 1], ease(f / 0.62))
+    blend(uniforms.source.value, k, ease((f - 0.28) / 0.65))
+    blend(uniforms.destination.value, k, ease(f / 0.62))
   }
 }

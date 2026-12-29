@@ -75,6 +75,29 @@ html[data-edition='6'] [data-version='6'] .available:after {
   border-radius: 28px;
   z-index: 7;
 }
+.no-gl .drag span {
+  display: none;
+}
+/* The astronaut circles behind this label. */
+[data-edition='6'] .atlas-zoom {
+  background: #061522dc;
+  border: 1px solid var(--edge);
+  border-radius: 28px;
+  padding: 9px 16px;
+}
+/* The hint belongs to the resting hero; once the page moves it would cross the robot. */
+@supports (animation-timeline: scroll()) {
+  .drag span {
+    animation: hint-out linear both;
+    animation-timeline: scroll();
+    animation-range: 0 12svh;
+  }
+}
+@keyframes hint-out {
+  to {
+    opacity: 0;
+  }
+}
 .in-transit .skip-flight {
   display: flex;
 }
@@ -461,7 +484,13 @@ dialog.engineering-study {
   }
   .skip-flight {
     bottom: auto;
-    top: 10svh;
+    top: 4svh;
+  }
+  .flight-score {
+    top: 14svh;
+  }
+  .drag span {
+    margin-bottom: 36px;
   }
 }
 @media (max-width: 440px) {
@@ -516,7 +545,8 @@ dialog.engineering-study {
   margin: 0;
 }
 .in-scene .lab-title {
-  margin-right: 32px;
+  /* Clears the close button and its focus ring (26px + 8px), not just the button. */
+  margin-right: 46px;
 }
 .in-scene .lab-title small {
   margin: 0;
@@ -658,4 +688,65 @@ dialog.engineering-study {
   [data-edition='6'] .parcel-state {
     animation: none;
   }
+}
+/* Header reachability. Contact stays in the header between the phone menu and the wide layout,
+   and on phones every header control gets a thumb-sized hit area. */
+@media (min-width: 761px) and (max-width: 1130px) {
+  [data-edition='6'] header .tools .contactLink {
+    display: flex;
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+  [data-edition='6'] header .tools .contactLink svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  [data-edition='6'] header .tools {
+    gap: 2px;
+    /* The last icon keeps its optical edge on the page margin despite the wider hit area. */
+    margin-inline-end: -13px;
+  }
+  [data-edition='6'] header .tools > :is(a, button, select):not(.contactLink) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  [data-edition='6'] header .tools > :is(a, button):not(.contactLink) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Copy scrolling under the fixed footer fades out instead of showing through its labels. */
+  [data-edition='6'] footer {
+    background: linear-gradient(transparent, #040d11f2 55%);
+  }
+}
+/* Skip link: off-screen until it takes keyboard focus, then above the fixed header. */
+[data-edition='6'] .skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 12px;
+  left: 12px;
+  padding: 12px 18px;
+  border-radius: 30px;
+  background: var(--mint);
+  color: #03141a;
+  font-size: 14px;
+  font-weight: 750;
+  transform: translateY(-200%);
+}
+[data-edition='6'] .skip-link:focus {
+  transform: none;
+}
+/* Chapters only receive focus from the skip links, as a starting point for Tab. */
+[data-edition='6'] main > section:focus {
+  outline: none;
+}
+/* The robot is part of the canvas, so the page shows that it can be clicked. */
+.near-robot [data-version='6'] main {
+  cursor: pointer;
+}
+/* The slow orbit is wider than a phone once it turns, which used to widen the whole page. */
+#education {
+  overflow-x: clip;
 }

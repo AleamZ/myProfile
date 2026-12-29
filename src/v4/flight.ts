@@ -27,9 +27,11 @@ export function fly(a: Anchor, b: Anchor, f: number, leg: number, unit: number) 
   const delta = b.x - a.x,
     sign = Math.sign(delta) || 1
   const bow = Math.abs(delta) < unit * 1.5 ? -0.98 * unit : 0
-  const lift = unit * (leg === 1 ? 2.15 : leg === 2 ? 1.55 : 1.18)
+  // Leaving the agent board, the gap to the left keeps the robot off the logos and labels.
+  const aside = leg === 11 ? -3 * unit : 0
+  const lift = unit * (leg === 1 ? 1.05 : leg === 2 ? 1.55 : leg === 11 ? -1.7 : 1.18)
   return {
-    x: bezier(a.x, a.x + 0.025 * delta + bow, b.x - 0.025 * delta + bow, b.x, t),
+    x: bezier(a.x, a.x + 0.025 * delta + bow + aside, b.x - 0.025 * delta + bow, b.x, t),
     y: bezier(a.y, a.y + lift, b.y + (leg === 2 ? -0.96 * unit : lift), b.y, t),
     z: bezier(0, 1.15 * unit, 1.95 * unit, 0, t),
     size: a.size + (b.size - a.size) * t,

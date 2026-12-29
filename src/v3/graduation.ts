@@ -1,7 +1,11 @@
 import * as T from 'three'
 import type { createMascot } from '../studio/mascot'
 
-export function graduation(m: ReturnType<typeof createMascot>) {
+type Wearer = Pick<
+  ReturnType<typeof createMascot>,
+  'head' | 'aerial' | 'group' | 'disk' | 'box' | 'part' | 'ball'
+>
+export function graduation(m: Wearer) {
   const { head, group, disk, box, part, ball } = m
   const cap = group(head, 0, 0.84, 0)
   const velvet = new T.MeshStandardMaterial({ color: '#13294a', roughness: 0.66 })

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Only the canonical home page is listed: the project sub-pages under /projects/ are
+     marked noindex, and ?mode=recruiter shares the home page's canonical URL. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.aleamz.info.vn/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+</urlset>
