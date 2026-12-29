@@ -7,6 +7,7 @@ import { world } from './world'
 const gpu = vi.hoisted(() => ({
   shadows: [] as boolean[],
   linear: [] as boolean[],
+  resized: vi.fn(),
   drawn: vi.fn(),
 }))
 vi.mock('three', async (importOriginal) => {
@@ -20,7 +21,7 @@ vi.mock('three', async (importOriginal) => {
       autoClear = true
       target: unknown = null
       setPixelRatio() {}
-      setSize() {}
+      setSize = gpu.resized
       setScissor() {}
       setScissorTest() {}
       initTexture() {}
@@ -57,10 +58,12 @@ afterEach(() => {
   vi.restoreAllMocks()
   gpu.shadows.length = gpu.linear.length = 0
   gpu.drawn.mockReset()
+  gpu.resized.mockReset()
 })
 
 function open(quality: number) {
-  let next: FrameRequestCallback | undefined
+  let next: FrameRequestCallback | undefined,
+    observed = () => {}
   vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => {
     next = fn
     return 1
@@ -71,6 +74,9 @@ function open(quality: number) {
   vi.stubGlobal(
     'ResizeObserver',
     class {
+      constructor(changed: () => void) {
+        observed = changed
+      }
       observe() {}
       disconnect() {}
     },
@@ -129,9 +135,10 @@ function open(quality: number) {
     failed,
     dispose,
     running: () => !!next,
-    async frames(count: number) {
+    changeSize: () => observed(),
+    async frames(count: number, gap = 16) {
       for (let i = 0; i < count; i++) {
-        next?.((now += 16))
+        next?.((now += gap))
         await Promise.resolve()
       }
     },
@@ -179,3 +186,46 @@ it('does not start drawing after the context was lost during the build', async (
   expect(gpu.drawn).not.toHaveBeenCalled()
   page.dispose()
 }, 20000)
+
+it('keeps the last picture until the next frame when the canvas changes size', async () => {
+  const page = open(0)
+  await settled()
+  await page.frames(3, 40)
+  gpu.resized.mockClear()
+  gpu.drawn.mockClear()
+  // Resizing erases a canvas, and this callback runs after the frame has been drawn.
+  page.changeSize()
+  expect(gpu.resized).not.toHaveBeenCalled()
+  // Too early for a regular frame on this tier, but an erased canvas may not wait.
+  await page.frames(1, 5)
+  expect(gpu.resized).toHaveBeenCalledTimes(1)
+  expect(gpu.drawn.mock.invocationCallOrder.at(-1)).toBeGreaterThan(
+    gpu.resized.mock.invocationCallOrder[0],
+  )
+  page.dispose()
+}, 20000)
+
+it('returns to the full frame rate after a slow spell on the lowest tier', async () => {
+  const page = open(0)
+  await settled()
+  // Long enough for the intro and for everything that is prepared in the background.
+  await page.frames(700)
+  await settled()
+  await page.frames(700)
+  const drawn = async (gap: number, count: number) => {
+    let total = 0
+    for (let i = 0; i < count; i++) {
+      page.signal.activity++
+      const before = gpu.drawn.mock.calls.length
+      await page.frames(1, gap)
+      if (gpu.drawn.mock.calls.length > before) total++
+    }
+    return total
+  }
+  expect(await drawn(16, 40)).toBe(40)
+  await drawn(38, 40)
+  expect(await drawn(16, 40)).toBeLessThan(25)
+  await drawn(16, 400)
+  expect(await drawn(16, 40)).toBe(40)
+  page.dispose()
+}, 40000)

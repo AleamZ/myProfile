@@ -789,8 +789,9 @@ export function islandAndReef(
     // Call every frame with the page position: loads ahead of the two chapters, moves the fish
     // and frees everything once they are well behind.
     track(t: number, step: number, follow: number) {
-      // Phones get the memory back. Elsewhere scrolling up again must not stutter.
-      if (step > 5 && low) release()
+      // Phones get the memory back, but only well past the place where loading starts: moving to
+      // and fro around one point must not repeat the work. Elsewhere everything stays.
+      if (step > 7 && low) release()
       else if (step > 0.7 && step < 4.3) models()
       games?.update(t, step, follow)
       // The school arrives from both sides of the frame.

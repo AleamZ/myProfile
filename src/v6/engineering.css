@@ -750,3 +750,16 @@ dialog.engineering-study {
 #education {
   overflow-x: clip;
 }
+/* As tall as the screen without the address bar, so the canvas keeps its size (and its picture)
+   while the bar slides in and out under a scrolling finger. */
+[data-version='6'] > canvas {
+  height: 100vh;
+  height: 100lvh;
+}
+/* Blurring a moving canvas again on every frame is too expensive for a phone. */
+@media (pointer: coarse) {
+  :is([data-version='5'], [data-version='6']) header::before {
+    backdrop-filter: none;
+    background: linear-gradient(#030b10f0, #030b10d6 65%, transparent);
+  }
+}

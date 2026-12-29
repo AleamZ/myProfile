@@ -483,11 +483,6 @@ export function createSky(scene: T.Scene, kit: Kit, low: boolean): Sky {
         .load(url, show)
     } else new T.ImageLoader().load(url, show)
   }
-  const release = (slot: { value: T.Texture }) => {
-    if (slot.value === blank) return
-    slot.value.dispose()
-    slot.value = blank
-  }
   const hsl = { h: 0, s: 0, l: 0 }
 
   // One candidate every 11 seconds, about half of them are skipped.
@@ -522,11 +517,7 @@ export function createSky(scene: T.Scene, kit: Kit, low: boolean): Sky {
       if (step > 0.5 && step < 3.4 && u.village.value === blank)
         photo(u.village, '/projects/hamlet/assets/hero.webp')
       if (step > 1.45 && step < 4.4 && u.sea.value === blank) photo(u.sea, '/work/hoka.webp')
-      // Elsewhere both stay: uploading them again on every pass costs more than keeping them.
-      if (low && step > 5) {
-        release(u.village)
-        release(u.sea)
-      }
+      // Both stay: uploading them again on every pass costs more than keeping them.
     },
     update({ t, still, aspect, step, progress, point, tint, warp, dive, pan }) {
       const time = still ? 8 : t

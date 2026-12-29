@@ -10,6 +10,9 @@ export default function Atlas({ visible, paused }: { visible: boolean; paused: b
     [wide, setWide] = useState(true),
     [frame, setFrame] = useState(0),
     [open, setOpen] = useState(false)
+  // Building the globe holds up the page, so it is kept once shown. It stops drawing off screen.
+  const [built, build] = useState(visible)
+  if (visible && !built) build(true)
   const dialog = useRef<HTMLDialogElement>(null)
   const island = islands[index - places.length]
   const place = places[index] ?? places[0],
@@ -36,7 +39,7 @@ export default function Atlas({ visible, paused }: { visible: boolean; paused: b
   return (
     <section id="journey" data-still={paused} aria-label={labels.title[lang]}>
       <div className="atlas-stage">
-        {visible && (
+        {built && (
           <Suspense fallback={null}>
             <Earth index={index} choose={pick} lang={lang} wide={wide} paused={paused} />
           </Suspense>

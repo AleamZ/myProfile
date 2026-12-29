@@ -16,11 +16,14 @@ export function surface([lon, lat]: number[]) {
     Math.cos(lat * rad) * Math.cos(lon * rad),
   )
 }
-function texture() {
+// Drawing the full map blocks the page for a fifth of a second on a desktop and far longer on a
+// phone. Half of it is all a phone can show of the whole globe, and still clean when zoomed in.
+function texture(detail: number) {
   const canvas = document.createElement('canvas')
-  canvas.width = 4096
-  canvas.height = 2048
+  canvas.width = 4096 * detail
+  canvas.height = 2048 * detail
   const ctx = canvas.getContext('2d')!
+  ctx.scale(detail, detail)
   const data = atlas as unknown as Topology<{ countries: GeometryCollection }>
   const countries = feature(data, data.objects.countries)
   const path = geoPath(
@@ -45,13 +48,13 @@ function texture() {
   path(mesh(data, data.objects.countries, (a, b) => a === b))
   ctx.strokeStyle = '#009b00'
   ctx.lineWidth = 2.3
-  ctx.shadowBlur = 6
+  ctx.shadowBlur = 6 * detail
   ctx.shadowColor = '#005900'
   ctx.stroke()
   ctx.beginPath()
   path(countries.features.find((c) => c.id === '704')!)
   ctx.shadowColor = '#0000b0'
-  ctx.shadowBlur = 9
+  ctx.shadowBlur = 9 * detail
   ctx.fillStyle = '#00004a'
   ctx.fill()
   ctx.strokeStyle = '#0000ff'
@@ -63,12 +66,14 @@ function texture() {
 }
 export function globe(canvas: HTMLCanvasElement, select: (n: number) => void) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  // Reading the compile logs makes the page wait for the driver.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-300, 300, 300, -300, 1, 3000)
   camera.position.z = 1200
   const earth = new T.Group()
   scene.add(earth)
-  const map = texture()
+  const map = texture(innerWidth <= 760 ? 0.5 : 1)
   const scan = wireEarth(earth, map)
   const points = [...places, ...islands].map((p) => surface(p.point))
   const pinShape = new T.SphereGeometry(1, 16, 12)

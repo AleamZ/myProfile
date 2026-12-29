@@ -204,7 +204,8 @@ export function motion(
     released = 0,
     grabbed = 0,
     down = false,
-    moved = false
+    moved = false,
+    mouse = false
   drag.addEventListener(
     'pointerdown',
     (e) => {
@@ -238,7 +239,7 @@ export function motion(
       if (!onDrag && node.closest('a,button,select,input,label,summary,dialog,aside,header,footer'))
         return
       signal.x = e.clientX / innerWidth - 0.5
-      signal.y = e.clientY / innerHeight - 0.5
+      signal.y = e.clientY / height - 0.5
       signal.tap++
     },
     opt,
@@ -253,9 +254,10 @@ export function motion(
         grabbed = performance.now()
         moved ||= Math.abs(e.clientX - start) > 3
       }
-      signal.piloting = e.pointerType === 'mouse' && !still && !settings.current.busy
+      mouse = e.pointerType === 'mouse'
+      signal.piloting = mouse && !still && !settings.current.busy
       signal.x = e.clientX / innerWidth - 0.5
-      signal.y = e.clientY / innerHeight - 0.5
+      signal.y = e.clientY / height - 0.5
       if (still || e.pointerType !== 'mouse') return
       const hot = (e.target as Element).closest('button,a,select,summary')
       cursor.classList.toggle('hot', !!hot)
@@ -397,21 +399,32 @@ export function motion(
   let full = 0,
     veil = 0
   let previousY = scrollY
-  function measure() {
+  // The canvas is as tall as the screen without the address bar of a phone. innerHeight changes
+  // whenever that bar slides, which would make everything tied to the page jump.
+  const tall = () => canvas.clientHeight || innerHeight
+  function measure(now = false) {
     tops = sections.map((el) => el.offsetTop)
     ends = sections.map((el, i) => tops[i] + el.offsetHeight)
     width = root.clientWidth
-    height = innerHeight
+    height = tall()
     full = document.body.scrollHeight
     ow = orbit.offsetWidth
     oh = orbit.offsetHeight
     lenis?.resize()
-    ScrollTrigger.refresh()
+    // A forced refresh passes through scroll position zero and stops a finger scroll dead. The
+    // safe one waits until the page is at rest.
+    ScrollTrigger.refresh(!now)
   }
-  const observer = new ResizeObserver(measure)
+  const observer = new ResizeObserver(() => measure())
   sections.forEach((s) => observer.observe(s))
-  window.addEventListener('resize', measure, opt)
-  measure()
+  window.addEventListener(
+    'resize',
+    () => {
+      if (width !== root.clientWidth || height !== tall()) measure()
+    },
+    opt,
+  )
+  measure(true)
   // The page is still empty when the browser restores the position itself. The chapter and the
   // offset inside it also survive a change of layout, and win over a chapter link used earlier.
   const memory = 'v6-scroll'
@@ -448,8 +461,11 @@ export function motion(
   root.classList.remove('no-gl')
   const fail = () => {
     onReady?.()
+    // The flights take up no room without WebGL. Losing it later must not move the reader.
+    const offset = last < 0 ? 0 : previousY - tops[last]
     root.classList.add('no-gl')
-    measure()
+    measure(true)
+    if (last >= 0) lenis.scrollTo(tops[last] + offset, { immediate: true, force: true })
   }
   // Creating the context can take a second. Download the scene meanwhile.
   const stage = import('../v6/stage/world')
@@ -478,7 +494,7 @@ export function motion(
       const offset = previousY - tops[index]
       const inFlight = signal.step > 6 && signal.step < 8 && !Number.isInteger(signal.step)
       still = prefs.still
-      measure()
+      measure(true)
       lenis.scrollTo(tops[index] + (inFlight ? 0 : offset), { immediate: true, force: true })
       lenis.options.smoothWheel = !still
       if (still) {
@@ -555,7 +571,8 @@ export function motion(
         if (Math.abs(front - signal.spin) < 0.0005) signal.spin = front
       }
     }
-    if (pointing !== (signal.near && !still)) {
+    // Only a mouse has a cursor to change, and the class restyles the whole page.
+    if (pointing !== (signal.near && mouse && !still)) {
       pointing = !pointing
       root.classList.toggle('near-robot', pointing)
     }

@@ -64,6 +64,10 @@ export function world(
   let quality = s.quality < 0 ? automatic : s.quality,
     preference = s.quality,
     pace = 16,
+    calmUntil = 0,
+    patience = 5000,
+    pending = false,
+    resized = false,
     trim = 1,
     w = 0,
     h = 0
@@ -84,7 +88,9 @@ export function world(
     camera.aspect = w / h
   }
   resize()
-  const observer = new ResizeObserver(resize)
+  // Resizing erases the canvas. Observers run after the frame was drawn, so doing it here would
+  // put an empty canvas on screen until the next one.
+  const observer = new ResizeObserver(() => (resized = true))
   observer.observe(canvas)
 
   // The veil is by far the slowest shader to build. Lighting the studio blocks the page for most of
@@ -230,6 +236,8 @@ export function world(
     rush = 0,
     lastActivity = 0,
     activity = -1,
+    moved = -10,
+    moving = s.activity,
     dockedAt = initial ? Math.round(s.progress) : 0,
     landingTime = initial ? -20 : intro.length,
     previousDistance = 0
@@ -264,13 +272,17 @@ export function world(
     const apply = () => {
       if (closed || turn !== change) return
       quality = next
+      pending = false
+      calmUntil = 0
+      patience = 5000
       pace = 16
       trim = 1
       old = ''
       if (crossing) warmed = false
-      resize()
+      resized = true
     }
     if (!warmer.able || !crossing) return apply()
+    pending = true
     const parents: T.Object3D[] = [studio, cargoColumn, salesColumn]
     const visible = [
       ...scene.children.filter((o) => o.visible && !parents.includes(o) && !(o as T.Light).isLight),
@@ -290,7 +302,13 @@ export function world(
 
   function render(now: number) {
     frame = requestAnimationFrame(render)
-    if (document.hidden || s.busy || !w || !h) return
+    if (document.hidden || s.busy) return
+    const erased = resized
+    if (erased) {
+      resized = false
+      resize()
+    }
+    if (!w || !h) return
     if (preference !== s.quality) {
       preference = s.quality
       switchTo(preference < 0 ? automatic : preference)
@@ -324,16 +342,41 @@ export function world(
       sky.version,
       ...sets.map((set) => set.version ?? 0),
     ].join()
-    if (s.still && old === input && warmer.idle) return
+    if (s.still && !erased && old === input && warmer.idle) return
+    // The scene follows the page, so on a phone half the frame rate shows as a shaking robot while
+    // scrolling. At rest the lowest tier still saves the battery.
+    const swift =
+      quality > 0 ||
+      (now >= calmUntil &&
+        (t < intro.length + 1 ||
+          (s.piloting && passage(s.step) > 0) ||
+          moving !== s.activity ||
+          t - moved < 1))
     // 9 ms keeps 75 and 100 Hz screens at full rate and halves 120 Hz and above.
-    if (!s.still && now - last < (quality === 0 ? 30 : 9)) return
+    if (!s.still && !erased && now - last < (swift ? 9 : 30)) return
+    if (moving !== s.activity) {
+      moving = s.activity
+      moved = t
+    }
     const elapsed = last ? now - last : 16
     last = now
     old = input
-    if (elapsed < 300) pace += (Math.min(elapsed, 40) - pace) * 0.03
+    // Without motion a frame is only drawn when something changed, so the gaps mean nothing.
+    if (elapsed < 300 && swift && !s.still) pace += (Math.min(elapsed, 40) - pace) * 0.03
+    if (quality === 0) {
+      // Building the other chapters costs frames of its own and says nothing about the device.
+      if (!warmer.idle) pace = 16
+      else if (pace > 24) {
+        // An even 30 beats an uneven 40. One heavy chapter must not decide for the whole visit, so
+        // it tries again, less often each time.
+        pace = 16
+        calmUntil = now + patience
+        patience = Math.min(60000, patience * 2)
+      }
+    }
     // Stay on the float target: leaving it would rebuild every shader on a machine that already
     // struggles. Fewer pixels help more.
-    if (preference < 0 && !s.still && quality > 0 && pace > 23) {
+    if (preference < 0 && !pending && !s.still && quality > 0 && pace > 23) {
       if (quality === 2) switchTo(1)
       else if (trim === 1 && pace > 26) {
         trim = 0.75
@@ -599,13 +642,18 @@ export function world(
     // ---- Technologies ---------------------------------------------------------------------
     // The 3D logos follow their buttons, so this needs the final camera.
     camera.updateMatrixWorld()
-    let aimed = false
+    let aimed = false,
+      room = true
     satellites.forEach((entry, idx) => {
       const { button, mark } = entry
-      if (step > 7.6 && step < 10.2) logo(idx)
+      // Extruding all of them in one frame would hold up an early jump to this chapter.
+      if (step > 7.6 && step < 10.2 && !entry.node && (room || s.still)) {
+        logo(idx)
+        room = false
+      }
       const node = entry.node
       if (!node) return
-      node.visible = i === 9 && button.style.visibility !== 'hidden'
+      node.visible = i === 9 && button.style.visibility !== 'hidden' && !warmer.waiting(node)
       if (!node.visible) return
       const r = mark.getBoundingClientRect()
       const depth = camera.position.z - 1
