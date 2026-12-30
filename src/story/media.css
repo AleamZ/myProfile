@@ -1,0 +1,128 @@
+/* The pictures, films and the Pascal program of the journey, in both styles. */
+.st-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 34px 16px 12px;
+  background: linear-gradient(transparent, #030910e6);
+  color: #fff;
+  font-size: clamp(14px, 1.35vw, 22px);
+  letter-spacing: -0.03em;
+}
+a.st-shot:hover .st-name {
+  color: var(--glow);
+}
+.st-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b1a22;
+}
+.st-pascal {
+  padding: clamp(10px, 1.1vw, 18px);
+  font:
+    500 clamp(11px, 1vw, 16px) / 1.5 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+  color: #e9eef2;
+}
+.st-pascal.st-pascal p {
+  font: inherit;
+  color: inherit;
+}
+.st-pascal p span {
+  color: #ffd84a;
+}
+.st-pascal output {
+  display: block;
+  color: #67e8f9;
+}
+.st-pascal.st-pascal button {
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #fff;
+  color: #06121a;
+  font:
+    700 clamp(12px, 0.95vw, 15px) 'Manrope Variable',
+    sans-serif;
+}
+.st-pascal.st-pascal button:hover {
+  background: var(--glow);
+  color: #06121a;
+}
+.st-viewer {
+  width: min(94vw, 1180px);
+  max-width: none;
+  max-height: 94svh;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b1621;
+  color: #f4faf7;
+  box-shadow: 0 30px 120px #000;
+}
+.st-viewer::backdrop {
+  background: #02060be0;
+}
+.st-viewer > :is(img, video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(94svh - 72px);
+  object-fit: contain;
+  background: #04090f;
+}
+.st-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 8px 12px 8px 20px;
+}
+/* Two classes: each style has its own rules for every paragraph. */
+.st-viewer .st-bar p {
+  max-width: none;
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: inherit;
+}
+.st-bar span {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.st-bar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.st-bar button:hover {
+  background: #ffffff1c;
+}
+
+@media (max-width: 760px) {
+  .st-name {
+    padding: 18px 9px 7px;
+  }
+  .st-play {
+    width: 40px;
+    height: 40px;
+    right: 6px;
+    bottom: 6px;
+  }
+  .st-bar {
+    padding-left: 14px;
+  }
+}

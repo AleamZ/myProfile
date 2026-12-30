@@ -154,7 +154,7 @@ section {
   pointer-events: auto;
   position: relative;
 }
-section:nth-child(even) .copy {
+section:nth-of-type(even) .copy {
   margin-left: auto;
   padding-left: 2%;
 }
@@ -502,7 +502,7 @@ details[open] {
   }
   .copy,
   #home .copy,
-  section:nth-child(even) .copy {
+  section:nth-of-type(even) .copy {
     width: 100%;
     padding: 0;
   }

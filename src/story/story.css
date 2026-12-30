@@ -1,0 +1,429 @@
+/* The journey: a sticky screen the visitor flies through, one screen of scrolling per stop. */
+.st {
+  --head: clamp(76px, 12svh, 112px);
+  --foot: max(52px, 10svh);
+  position: relative;
+  height: calc(var(--stops) * 100lvh);
+  color: #f4faf7;
+  z-index: 1;
+}
+/* Night falls over the last project, and lifts again over the first company. */
+.st::before,
+.st::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 34lvh;
+  background: linear-gradient(transparent, #050b14);
+  pointer-events: none;
+}
+.st::after {
+  inset: 100% 0 auto;
+  background: linear-gradient(#050b14, transparent);
+}
+.st-view {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  background: #050b14;
+  contain: paint;
+}
+/* The light ends above the lower edge, so the screen leaves without a hard line. */
+.st-dusk {
+  position: absolute;
+  inset: 78% 0 0;
+  background: linear-gradient(transparent, #050b14);
+}
+.st-sky {
+  position: absolute;
+  inset: 0;
+}
+.st-sky i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+  background:
+    radial-gradient(
+      ellipse 75% 60% at 68% 104%,
+      color-mix(in srgb, var(--tint) 34%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 46% 58% at 70% 44%,
+      color-mix(in srgb, var(--tint) 17%, transparent),
+      transparent 72%
+    );
+}
+.st-view > canvas {
+  position: absolute;
+}
+.st-frame,
+.st ol,
+.st-stop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.st-stop {
+  visibility: hidden;
+}
+.st-space {
+  position: absolute;
+  inset: calc(var(--head) + 6px) 4vw calc(var(--foot) + 62px) 50.5vw;
+}
+/* Above the loading screen: what is covered would not be drawn. */
+.st.st-rehearsal {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  z-index: 10000;
+  opacity: 0.004;
+  pointer-events: none;
+  contain: strict;
+}
+.st-rehearsal::before,
+.st-rehearsal::after {
+  content: none;
+}
+/* Where the robot stands, between the words and the pictures. */
+.st-berth {
+  position: absolute;
+  left: 40.5vw;
+  width: 11vw;
+  height: min(31svh, 21vw);
+  /* The rail stands on the same line for every height of the screen. */
+  top: calc(100svh - var(--foot) - 72px - min(31svh, 21vw));
+}
+/* The stage draws the robot here and moves the canvas along with it. */
+.st-guide {
+  position: fixed;
+  z-index: 2;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.st-guide[hidden] {
+  display: none;
+}
+/* The colour of the year and of the line changes with the stop, gradually. */
+@property --glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #63ffcf;
+}
+.st-year,
+.st-rail {
+  transition: --glow 0.6s;
+}
+.st h2 {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--head) + 2svh);
+  font-size: clamp(17px, 1.5vw, 24px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  font-weight: 750;
+  color: #dbe9ee;
+}
+.st-year {
+  position: absolute;
+  left: calc(var(--pad) - 0.05em);
+  top: 17svh;
+  font-size: min(15.5vw, 30svh);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.075em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fff 12%, var(--glow) 88%);
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.1em;
+}
+.st-copy {
+  position: absolute;
+  left: var(--pad);
+  top: calc(18svh + min(15.5vw, 30svh));
+  /* Up to the robot, whose size follows the height of the screen. */
+  width: min(46vw - 0.39 * min(31svh, 21vw) - var(--pad), 560px);
+}
+.st-stop[data-now='true'] :is(.st-copy, .st-shot, .st-panel, .st-card) {
+  pointer-events: auto;
+}
+.st p {
+  margin: 0;
+}
+:lang(ko) .st {
+  word-break: keep-all;
+}
+.st-copy p {
+  font-size: clamp(15px, 1.16vw, 19px);
+  line-height: 1.6;
+  color: #cddbe2;
+  text-wrap: pretty;
+}
+.st-copy .st-when {
+  font-size: clamp(14px, 1vw, 17px);
+  color: #b9cbd4;
+}
+.st-when b {
+  color: var(--glow);
+  font-weight: 750;
+  margin-right: 8px;
+}
+.st h3 {
+  margin: 0.35em 0 0.45em;
+  font-size: clamp(24px, 2.35vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  font-weight: 780;
+  text-wrap: balance;
+}
+.st-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 14px;
+}
+.st-links a {
+  min-height: 44px;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+}
+.st-links a:hover {
+  color: var(--glow);
+}
+
+/* Pictures. Moved every frame, so nothing here may animate their transform. */
+.st-shot,
+.st-panel,
+.st-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.st-shot {
+  display: block;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #13202c;
+  box-shadow:
+    0 0 0 1px #ffffff30,
+    0 30px 80px #0009;
+}
+.st-shot:focus-visible {
+  outline: 3px solid var(--glow);
+  outline-offset: 4px;
+}
+.st-shot :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.st-shot:hover :is(img, video) {
+  scale: 1.035;
+}
+.st-panel {
+  border-radius: 12px;
+  background: #05070c;
+  box-shadow:
+    0 0 0 1px #ffffff3d,
+    0 24px 60px #000b;
+}
+.st-card {
+  display: block;
+  padding: clamp(14px, 1.7vw, 28px);
+  border-radius: 18px;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--glow) 15%, #141722f2),
+    #141722f2 70%
+  );
+  box-shadow:
+    0 0 0 1px #ffffff2e,
+    0 30px 70px #0009;
+}
+.st-card b {
+  display: block;
+  font-size: clamp(17px, 1.9vw, 32px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.st-card span {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(12px, 1vw, 16px);
+  color: #cbd3dc;
+}
+.st-card:hover b {
+  color: var(--glow);
+}
+
+/* The years, on a line that fills as the visitor travels. */
+.st-rail {
+  position: absolute;
+  z-index: 20;
+  left: var(--pad);
+  right: var(--pad);
+  top: calc(100svh - var(--foot) - 50px);
+  transform: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0;
+  font-size: 13px;
+}
+.st-rail > i {
+  position: absolute;
+  left: calc(50% / var(--stops));
+  right: calc(50% / var(--stops));
+  top: 13px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff2e;
+}
+.st-rail > i b {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--glow);
+  transform-origin: left;
+  transform: scaleX(0);
+  will-change: transform;
+}
+.st-rail button {
+  position: relative;
+  display: block;
+  height: 46px;
+  padding-top: 25px;
+  text-align: center;
+  font-weight: 650;
+  color: #b9cbd4;
+  font-variant-numeric: tabular-nums;
+}
+.st-rail button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: #0a1520;
+  box-shadow: 0 0 0 2px #8fa5b1;
+}
+.st-rail button[aria-current] {
+  color: #fff;
+}
+.st-rail button[aria-current]::before {
+  background: var(--glow);
+  box-shadow:
+    0 0 0 3px #050b14,
+    0 0 0 5px var(--glow);
+}
+.st-rail button:hover {
+  color: var(--glow);
+}
+
+@media (max-width: 760px) {
+  .st {
+    --head: 68px;
+    --foot: max(40px, 6svh);
+  }
+  .st-space {
+    inset: calc(var(--head) + 36px) 5vw auto;
+    height: 36svh;
+  }
+  /* Beside the year, its head in front of the pictures. */
+  .st-berth {
+    left: auto;
+    right: 9vw;
+    width: 26vw;
+    height: 12svh;
+    top: calc(var(--head) + 40px + 37svh + min(19vw, 10svh) - 12.6svh);
+  }
+  /* The river runs behind the text here, so it is dimmed below the pictures. */
+  .st-frame {
+    background: linear-gradient(transparent 46%, #050b14c4 58%, #050b14c4 82%, transparent);
+  }
+  .st h2 {
+    top: calc(var(--head) + 8px);
+    font-size: 15px;
+  }
+  .st-year {
+    top: calc(var(--head) + 36px + 37svh);
+    font-size: min(19vw, 10svh);
+  }
+  .st-copy {
+    top: calc(var(--head) + 40px + 37svh + min(19vw, 10svh));
+    width: calc(100vw - 2 * var(--pad));
+  }
+  .st-copy p {
+    font-size: clamp(13.5px, 1.95svh, 16px);
+    line-height: 1.5;
+  }
+  .st h3 {
+    margin: 0.15em 0 0.3em;
+    font-size: clamp(20px, 2.9svh, 26px);
+  }
+  .st-links {
+    margin-top: 2px;
+    gap: 0 18px;
+  }
+  .st-links a {
+    font-size: 14px;
+  }
+  .st-rail {
+    left: 2vw;
+    right: 2vw;
+    top: calc(100svh - var(--foot) - 46px);
+    font-size: 11px;
+  }
+  /* The text already names the place, so the line keeps only its dots. */
+  .st-rail span {
+    display: none;
+  }
+  .st-shot {
+    border-radius: 9px;
+  }
+  .st-card {
+    border-radius: 11px;
+    padding: 10px 13px;
+  }
+}
+/* A phone on its side: no room for the giant year above the text. */
+@media (max-height: 520px) {
+  .st-year {
+    font-size: 15svh;
+    top: 20svh;
+  }
+  .st-copy {
+    top: 36svh;
+    width: 40vw;
+  }
+  .st-copy p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .st h3 {
+    font-size: 19px;
+    margin: 0.1em 0 0.25em;
+  }
+  .st h2 {
+    display: none;
+  }
+}

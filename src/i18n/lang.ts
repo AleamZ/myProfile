@@ -130,7 +130,7 @@ export const STRINGS: Record<Lang, Strings> = {
         sections: { identity: '소개', work: '프로젝트', experience: '경력', skills: '기술', contact: '연락처' },
         status: { available: '가능' },
         roleEyebrow: '프론트엔드 개발자',
-        aside: { localTime: '현지 시각', basedIn: '거주지', available: '구직 중', city: '호치민시' },
+        aside: { localTime: '현지 시각', basedIn: '거주지', available: '새로운 제안 환영', city: '호찌민시' },
         work: { loading: '작업 불러오는 중', view: '보기' },
         modal: {
             live: '라이브 데모',

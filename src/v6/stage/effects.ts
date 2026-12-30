@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { clamp, ease } from '../../v3/journey'
 import { pulsePeriod } from './rig'
 import { square } from './studio'
+import { ROBOT } from './cutout'
 import type { Actor, Effects } from './types'
 
 const noise = /* glsl */ `
@@ -428,6 +429,7 @@ export function createEffects(actor: Actor, low: boolean): Effects {
   plume.frustumCulled = false
   plume.renderOrder = 6
   plume.visible = false
+  plume.layers.enable(ROBOT)
   scene.add(plume)
 
   // ---- Flight path: two ribbons and the sparks they shed share one history

@@ -23,12 +23,38 @@ export const EDUCATION: Localized = {
     ko: '그리니치 대학교 (FPT) · 정보기술 · 2020–2024',
 }
 
-// Reverse-chronological (most recent first).
+// Latest start first. SMEW Tech runs alongside the full-time jobs.
 export const EXPERIENCE: Experience[] = [
+    {
+        id: 'vppos',
+        company: 'VPPOS',
+        period: { en: '05/2026 — Present', vi: '05/2026 — Hiện tại', ko: '05/2026 — 현재' },
+        role: { en: 'Frontend Developer', vi: 'Lập trình viên Frontend', ko: '프론트엔드 개발자' },
+        projects: [
+            {
+                name: 'ERP System',
+                summary: {
+                    en: 'Enterprise resource-planning platform centralizing operations, configuration and administration through shared, reusable Micro Frontend modules.',
+                    vi: 'Nền tảng ERP tập trung vận hành, cấu hình và quản trị qua các module Micro Frontend dùng chung, tái sử dụng.',
+                    ko: '공유·재사용 가능한 마이크로 프론트엔드 모듈로 운영·구성·관리를 통합한 ERP 플랫폼.',
+                },
+                tags: ['React.js', 'Micro Frontend', 'TypeScript', 'REST API'],
+            },
+            {
+                name: 'VPPOS System',
+                summary: {
+                    en: 'The same POS and business-management platform I joined at T-VAN HILO. Here I build staff, shift, cashier and tax screens.',
+                    vi: 'Nền tảng POS và quản lý kinh doanh tôi đã tham gia từ T-VAN HILO. Ở đây tôi làm các màn hình nhân viên, ca làm, thu ngân và thuế.',
+                    ko: 'T-VAN HILO에서부터 참여한 POS 및 비즈니스 관리 플랫폼입니다. 직원, 근무조, 계산원, 세무 화면을 개발합니다.',
+                },
+                tags: ['React.js', 'Micro Frontend', 'TypeScript', 'REST API'],
+            },
+        ],
+    },
     {
         id: 'tvan-hilo',
         company: 'T-VAN HILO Services JSC',
-        period: { en: '02/2026 — Present', vi: '02/2026 — Hiện tại', ko: '02/2026 — 현재' },
+        period: { en: '02/2026 — 05/2026', vi: '02/2026 — 05/2026', ko: '02/2026 — 05/2026' },
         role: { en: 'Frontend Developer', vi: 'Lập trình viên Frontend', ko: '프론트엔드 개발자' },
         team: { en: 'Team of 30', vi: 'Đội 30 người', ko: '30명 팀' },
         projects: [
@@ -41,21 +67,12 @@ export const EXPERIENCE: Experience[] = [
                 },
                 tags: ['React.js', 'Micro Frontend', 'TypeScript', 'REST API', 'Zalo Mini App'],
             },
-            {
-                name: 'ERP System',
-                summary: {
-                    en: 'Enterprise resource-planning platform centralizing operations, configuration and administration through shared, reusable Micro Frontend modules.',
-                    vi: 'Nền tảng ERP tập trung vận hành, cấu hình và quản trị qua các module Micro Frontend dùng chung, tái sử dụng.',
-                    ko: '공유·재사용 가능한 마이크로 프론트엔드 모듈로 운영·구성·관리를 통합한 ERP 플랫폼.',
-                },
-                tags: ['React.js', 'Micro Frontend', 'TypeScript', 'REST API'],
-            },
         ],
     },
     {
         id: 'smew-tech',
         company: 'SMEW Tech',
-        period: { en: '08/2025 — 06/2026', vi: '08/2025 — 06/2026', ko: '08/2025 — 06/2026' },
+        period: { en: '08/2025 — Present', vi: '08/2025 — Hiện tại', ko: '08/2025 — 현재' },
         role: { en: 'Frontend Developer · Remote', vi: 'Lập trình viên Frontend · Remote', ko: '프론트엔드 개발자 · 리모트' },
         team: { en: 'Team of 5', vi: 'Đội 5 người', ko: '5명 팀' },
         projects: [

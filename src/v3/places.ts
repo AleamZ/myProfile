@@ -2,7 +2,7 @@ import type { Localized } from '../i18n/lang'
 
 const local = (vi: string, en: string, ko: string): Localized => ({ vi, en, ko })
 export const labels = {
-  title: local('Hành trình của tôi', 'My journey', '나의 여정'),
+  title: local('Những nơi trên hành trình', 'Places on my journey', '여정 속 장소들'),
   prev: local('Điểm trước', 'Previous stop', '이전 장소'),
   next: local('Điểm tiếp theo', 'Next stop', '다음 장소'),
   album: local('Ảnh và video', 'Photos and videos', '사진 및 영상'),

@@ -10,6 +10,9 @@ import { buildLogo } from '../../v5/logos'
 import type { Signal } from '../../v5/motion'
 import { passage } from '../../v5/passage'
 import { quantumTunnel } from '../../v5/quantum'
+import { guide } from '../../story/guide'
+import { stops } from '../../story/stops'
+import { createCutout, ROBOT } from './cutout'
 import { createEffects } from './effects'
 import { assembly } from './intro'
 import { createKit, lightStage } from './kit'
@@ -130,6 +133,7 @@ export function world(
   const dodge = dodgeGame(scene)
   const effects = createEffects(actor, low)
   const rig = createRig(robot)
+  const cutout = createCutout(renderer, scene, camera)
 
   // Sets share the column opposite the copy. Chart and parcel keep their own columns because
   // both are partly visible while the robot crosses the screen.
@@ -189,6 +193,7 @@ export function world(
     warmed = true
     const extras = scene.children.filter((o) => !known.has(o) && !(o as T.Light).isLight)
     warmer.add(...extras, ...order.map(([, set]) => set.group), cargoSet.group, salesSet.group)
+    if (warmer.able && hdr()) cutout.compile()
   }
 
   const axes = colors.map((v) => new T.Color(v))
@@ -226,6 +231,17 @@ export function world(
     pan: new T.Vector2(),
   }
   const opticsInput = { t: 0, warp: 0, dive: 0, tint }
+  // Leading through the story: the stop it stands at, and what it does on arriving there.
+  const lead = {
+    share: 0,
+    stop: -1,
+    arrived: true,
+    heading: 1,
+    cap: 0,
+    tint: new T.Color(),
+    berth: new T.Vector3(),
+    far: new T.Vector3(),
+  }
   const initial = s.still || scrollY > 30
   let frame = 0,
     last = 0,
@@ -318,7 +334,9 @@ export function world(
     if (renderer.shadowMap.enabled !== shaded) {
       renderer.shadowMap.enabled = key.castShadow = shaded
     }
-    sky.prepare(s.step)
+    const leading = guide.on > 0 && !!guide.canvas,
+      alone = leading && guide.alone
+    if (!alone) sky.prepare(s.step)
     const input = [
       s.workspace,
       s.guilink,
@@ -340,6 +358,10 @@ export function world(
       s.spin,
       s.depth,
       sky.version,
+      guide.on,
+      guide.stop,
+      guide.x,
+      guide.y,
       ...sets.map((set) => set.version ?? 0),
     ].join()
     if (s.still && !erased && old === input && warmer.idle) return
@@ -351,7 +373,8 @@ export function world(
         (t < intro.length + 1 ||
           (s.piloting && passage(s.step) > 0) ||
           moving !== s.activity ||
-          t - moved < 1))
+          t - moved < 1 ||
+          (leading && guide.flight > 0)))
     // 9 ms keeps 75 and 100 Hz screens at full rate and halves 120 Hz and above.
     if (!s.still && !erased && now - last < (swift ? 9 : 30)) return
     if (moving !== s.activity) {
@@ -362,7 +385,9 @@ export function world(
     last = now
     old = input
     // Without motion a frame is only drawn when something changed, so the gaps mean nothing.
-    if (elapsed < 300 && swift && !s.still) pace += (Math.min(elapsed, 40) - pace) * 0.03
+    // In the story the pictures of the page set the pace, not the stage.
+    if (elapsed < 300 && swift && !s.still && !leading)
+      pace += (Math.min(elapsed, 40) - pace) * 0.03
     if (quality === 0) {
       // Building the other chapters costs frames of its own and says nothing about the device.
       if (!warmer.idle) pace = 16
@@ -388,6 +413,8 @@ export function world(
       k = s.still ? 1 : 1 - Math.exp(-dt * 7)
     if (!s.still) t += dt
     else t = Math.max(intro.length + 1, t)
+    // Whoever goes straight to the story meets a robot in one piece.
+    if (leading) t = Math.max(intro.length, t)
 
     // ---- Visitor -------------------------------------------------------------------------
     // A running wave always finishes; restarting it would make the hand jump.
@@ -536,6 +563,56 @@ export function world(
       route.z = blend(route.z, -9.5 + arc * 0.65, dive)
       route.size *= 1 - 0.1 * dive
     }
+    // ---- Guide ---------------------------------------------------------------------------
+    // Pixels of the page to places on the stage, at the depth `z`.
+    const place = (v: T.Vector3, px: number, py: number, z: number) => {
+      const near = 1 - z / cameraZ
+      return v.set((px / w - 0.5) * width * near, (0.5 - py / h) * 8 * near, z)
+    }
+    if (leading) {
+      const flight = s.still ? 0 : guide.flight
+      if (lead.share === 0) {
+        root.traverse((o) => o.layers.enable(ROBOT))
+        for (const light of [key, rim, kit.fill]) light.layers.enable(ROBOT)
+        lead.tint.set(guide.glow)
+        lead.heading = guide.heading
+        lead.stop = guide.stop
+      }
+      lead.share = guide.on
+      if (flight < 0.04 || flight > 0.9)
+        lead.heading = blend(lead.heading, guide.heading, 1 - Math.exp(-dt * 9))
+      lead.tint.lerp(tint.set(guide.glow), s.still ? 1 : 1 - Math.exp(-dt * 5))
+      if (flight > 0.5) lead.arrived = false
+      if (guide.stop !== lead.stop || !lead.arrived) {
+        lead.stop = guide.stop
+        if (flight < 0.04 && !s.still) {
+          lead.arrived = true
+          landingTime = t
+          const { act } = stops[guide.stop]
+          if (act === 'hello') greet()
+          else if (act) rig.play(act)
+        }
+      }
+      place(lead.berth, guide.x, guide.y, 0)
+      // It leads along the river, weaving, and turns round at the next stop.
+      const turnaway = Math.sin(guide.way * Math.PI * 2) * flight
+      place(lead.far, guide.far.x, guide.far.y, -5.5)
+      lead.berth.lerp(lead.far, flight)
+      lead.berth.x += turnaway * width * 0.045
+      lead.berth.y += turnaway * 0.22
+      const own = (guide.tall * 8) / (h * 4.4),
+        hop = Math.sin(lead.share * Math.PI) * 0.35
+      route.x = blend(route.x, lead.berth.x, lead.share)
+      route.y = blend(route.y, lead.berth.y, lead.share) + hop
+      route.z = blend(route.z, lead.berth.z, lead.share)
+      route.size = blend(route.size, own * (1 + 0.55 * flight), lead.share)
+      route.arch *= 1 - lead.share
+      route.lean *= 1 - lead.share
+    } else lead.share = 0
+    const flying = leading && !s.still ? guide.flight * lead.share : 0
+    lead.cap = blend(lead.cap, leading && stops[guide.stop].cap ? lead.share * (1 - flying) : 0, k)
+    if (lead.cap < 0.002) lead.cap = 0
+
     const direction = Math.tanh(speed * 2.8),
       lean = route.lean * direction
 
@@ -577,24 +654,34 @@ export function world(
       travel: direction,
       lean,
       speed,
-      dive,
+      dive: Math.max(dive, flying),
       steer,
       gaze,
       gazing,
+      guide: lead.share,
       side,
-      reading: s.project && !s.still,
+      reading: s.project && !s.still && !leading,
       hover: s.hover && !s.still,
       greet: t - greetedAt,
       landed: Math.max(0, age),
       idle: s.still ? 0 : t - lastActivity,
     })
-    turn = blend(turn, -side * 0.31 * (1 - space) + ai * 0.68, k)
+    turn = blend(
+      turn,
+      blend(-side * 0.31 * (1 - space) + ai * 0.68, mobile ? -0.2 : 0.2, lead.share),
+      k,
+    )
     root.position.set(route.x, route.y + route.size * pose.lift, route.z)
     root.scale.setScalar(route.size)
     dodge(dt, s.still ? 0 : dive, step, root, unit, horizontal, arc)
     root.rotation.set(
       pose.pitch,
-      turn * (1 - dive) + spin + dive * Math.PI - arc * 0.16 + pose.yaw,
+      turn * (1 - dive) * (1 - flying) +
+        spin +
+        dive * Math.PI +
+        flying * Math.PI * (0.5 + 0.5 * lead.heading) -
+        arc * 0.16 +
+        pose.yaw,
       pose.roll + space * 0.32 * Math.cos(orbitPhase),
     )
     const loose = !initial && t < intro.length
@@ -603,7 +690,7 @@ export function world(
     face.boot(boot)
     face.update(t, dt, s.still)
     robot.update(t, dt, Math.max(pose.energy, loose ? 1 : 0), s.still)
-    updateCap(s.education, t)
+    updateCap(Math.max(s.education, lead.cap), t)
     updateBadge(s.education, t, x, y, unit, yaw, pitch)
     glory.visible = s.education > 0.01
     glory.position.set(x, y - 0.75 * unit, -1.3 * unit)
@@ -684,12 +771,21 @@ export function world(
     // ---- Light ---------------------------------------------------------------------------
     // Keep the light continuous when the mobile anchor switches between sections.
     const lightY = mobile ? blend(y, 0, cross) : y
-    tint.copy(axes[a]).lerp(axes[b], f).lerp(cargoTint, cargo).lerp(salesTint, sales)
+    tint
+      .copy(axes[a])
+      .lerp(axes[b], f)
+      .lerp(cargoTint, cargo)
+      .lerp(salesTint, sales)
+      .lerp(lead.tint, lead.share)
     paint.color.copy(tint).multiplyScalar(0.64)
     rim.color.copy(tint)
     led.color.set('#8effee').multiplyScalar(1.6 * boot)
-    const reach = Math.max(unit * 3.1, route.size * 3)
-    key.target.position.set(blend(x, route.x, 0.5), blend(y, route.y, 0.5), route.z)
+    const reach = blend(Math.max(unit * 3.1, route.size * 3), route.size * 3, alone ? 1 : 0)
+    key.target.position.set(
+      blend(x, route.x, 0.5 + 0.5 * lead.share),
+      blend(y, route.y, 0.5 + 0.5 * lead.share),
+      route.z,
+    )
     key.position.copy(key.target.position)
     key.position.x += -4.6
     key.position.y += 7.4
@@ -704,6 +800,56 @@ export function world(
       frustum.left = frustum.bottom = -reach
       frustum.right = frustum.top = reach
       frustum.updateProjectionMatrix()
+    }
+
+    const thrusters = () =>
+      effects.update({
+        t,
+        dt,
+        still: s.still,
+        unit,
+        progress: p,
+        speed,
+        energy: pose.energy,
+        dive: Math.max(dive, flying),
+        // The shock wave waits for the real landing at the end of the intro.
+        landed: age < 0 ? 9 : age,
+        chapter: dockedAt,
+        link,
+        tint,
+      })
+    const present = () => {
+      onScreen.copy(root.position).project(camera)
+      const reachY = (route.size * 2.1) / 4
+      s.near =
+        dive === 0 &&
+        flying < 0.1 &&
+        Math.hypot((s.x * 2 - onScreen.x) * (w / h), -s.y * 2 - onScreen.y + reachY * 0.1) < reachY
+      if (s.tap !== tap) {
+        tap = s.tap
+        if (s.near) rig.play(tricks[trick++ % tricks.length])
+      }
+    }
+    const lantern = guide.canvas
+    if (lantern && lantern.hidden === leading) lantern.hidden = !leading
+    if (leading) {
+      thrusters()
+      present()
+      // Around the body with its cap, its raised arms and the flames under its boots.
+      const tall = (route.size * h) / (8 * (1 - route.z / cameraZ))
+      cutout.draw(
+        lantern!,
+        ((onScreen.x + 1) / 2) * w,
+        ((1 - onScreen.y) / 2) * h,
+        tall * 3.3,
+        hdr(),
+      )
+      if (alone) {
+        // The chapters behind the story go on being prepared, between two flights.
+        if (!warmed) prewarm()
+        if (!flying) warmer.step(true)
+        return
+      }
     }
 
     // ---- Stage ---------------------------------------------------------------------------
@@ -748,21 +894,7 @@ export function world(
       if (letter.visible && flight >= 0) letter.scale.multiplyScalar(ease((flight - 1.6) / 0.6))
     }
     plane.update(flight, studio.position, width)
-    effects.update({
-      t,
-      dt,
-      still: s.still,
-      unit,
-      progress: p,
-      speed,
-      energy: pose.energy,
-      dive,
-      // The shock wave waits for the real landing at the end of the intro.
-      landed: age < 0 ? 9 : age,
-      chapter: dockedAt,
-      link,
-      tint,
-    })
+    if (!leading) thrusters()
 
     if (!warmed) prewarm()
     else if (!s.still || !warmer.idle) {
@@ -797,22 +929,19 @@ export function world(
 
     // ---- Page alignment ------------------------------------------------------------------
     workspace.project(camera, w, h)
-    onScreen.copy(root.position).project(camera)
-    const reachY = (route.size * 2.1) / 4
-    s.near =
-      dive === 0 &&
-      Math.hypot((s.x * 2 - onScreen.x) * (w / h), -s.y * 2 - onScreen.y + reachY * 0.1) < reachY
-    if (s.tap !== tap) {
-      tap = s.tap
-      if (s.near) rig.play(tricks[trick++ % tricks.length])
-    }
+    if (!leading) present()
     warmer.step(t > intro.length + 0.2)
+    // It has already been drawn above the page.
+    if (leading)
+      for (const o of scene.children)
+        if (o.layers.isEnabled(ROBOT) && !(o as T.Light).isLight) o.visible = false
     if (hdr()) {
       opticsInput.t = t
       opticsInput.warp = Math.abs(rush) * (1 - dive)
       opticsInput.dive = dive
       optics!.render(opticsInput, quality === 2 ? 2 : 1)
     } else renderer.render(scene, camera)
+    root.visible = true
     if (firstFrame) {
       firstFrame()
       firstFrame = undefined
@@ -849,6 +978,7 @@ export function world(
     workspace.dispose()
     warmer.dispose()
     optics?.dispose()
+    cutout.dispose()
     sky.dispose()
     effects.dispose()
     robot.dispose()

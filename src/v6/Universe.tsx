@@ -1,3 +1,4 @@
+import './styles'
 import Education from '../v3/Education'
 import Atlas from '../v3/Atlas'
 import AgentWorkflow from './Simulation'
@@ -20,16 +21,16 @@ import { LANGS } from '../i18n/lang'
 import { isWebsite, chapters, works, mail, cv, words } from './catalog'
 import { Workspace, Console } from '../v5/Workspace'
 import Skills from './Skills'
+import Story from '../story/Story'
 import { lazy, Suspense } from 'react'
 const Product = lazy(() => import('./Product'))
 const Study = lazy(() => import('./Study'))
 import { Command, Download, SlidersHorizontal } from 'lucide-react'
 import { EXPERIENCE } from '../data/experience'
 import { motion } from '../v5/motion'
-import '@fontsource-variable/manrope'
 import 'lenis/dist/lenis.css'
-import '../v3/style.css'
 import { jobProject, modeLink } from './catalog'
+import LookSelect from './LookSelect'
 
 import { BriefcaseBusiness } from 'lucide-react'
 const text = {
@@ -175,28 +176,39 @@ export default function Universe({ ready }: { ready: () => void }) {
     tr('Trang đầu', 'Home', '홈'),
     'Workspace',
     ...works.map((p) => p.name),
+    tr('Hành trình của tôi', 'My journey', '나의 여정'),
     ...EXPERIENCE.map((j) => j.company),
     tr('Học vấn', 'Education', '학력'),
     'Skills Universe',
     'AI Workflow',
     t.sections.contact,
-    tr('Hành trình', 'Journey', '여정'),
+    tr('Bản đồ', 'Map', '지도'),
   ]
-  const nav = ['workspace', 'work', 'experience', 'education', 'skills', 'contact'] as const
+  const nav = [
+    'workspace',
+    'work',
+    'story',
+    'experience',
+    'education',
+    'skills',
+    'contact',
+  ] as const
   const group =
     active === 0
       ? ''
       : active === 1
         ? 'workspace'
-        : active <= works.length + 1
+        : active < chapters.indexOf('story')
           ? 'work'
-          : active < chapters.indexOf('education')
-            ? 'experience'
-            : chapters[active] === 'education'
-              ? 'education'
-              : active < chapters.indexOf('contact')
-                ? 'skills'
-                : 'contact'
+          : chapters[active] === 'story'
+            ? 'story'
+            : active < chapters.indexOf('education')
+              ? 'experience'
+              : chapters[active] === 'education'
+                ? 'education'
+                : active < chapters.indexOf('contact')
+                  ? 'skills'
+                  : 'contact'
   const link = (k: (typeof nav)[number]) => (
     <a
       key={k}
@@ -209,7 +221,9 @@ export default function Universe({ ready }: { ready: () => void }) {
         ? 'Workspace'
         : k === 'education'
           ? { vi: 'Học vấn', en: 'Education', ko: '학력' }[lang]
-          : t.sections[k]}
+          : k === 'story'
+            ? tr('Hành trình', 'Journey', '여정')
+            : t.sections[k]}
       {k === 'contact' && <ArrowUpRight size={17} />}
     </a>
   )
@@ -267,6 +281,7 @@ export default function Universe({ ready }: { ready: () => void }) {
           >
             {paused ? <Play /> : <Pause />}
           </button>
+          <LookSelect now="universe" chapter={chapters[active]} />
           <select
             aria-label="Language"
             value={lang}
@@ -403,6 +418,9 @@ export default function Universe({ ready }: { ready: () => void }) {
               <a href="#experience">
                 {EXPERIENCE.length} {tr('công ty', 'companies', '기업')}
               </a>
+              <a href="#story">
+                {tr('Hành trình từ 2017', 'Journey since 2017', '2017년부터의 여정')}
+              </a>
               <span>Ho Chi Minh City</span>
             </div>
             <div className="actions">
@@ -497,6 +515,7 @@ export default function Universe({ ready }: { ready: () => void }) {
             )}
           </section>
         ))}
+        <Story paused={paused} />
         {EXPERIENCE.map((j, i) => (
           <section key={j.id} id={i ? j.id : 'experience'} className="career" tabIndex={-1}>
             <div className="copy">
@@ -506,10 +525,9 @@ export default function Universe({ ready }: { ready: () => void }) {
                 {j.period[lang]}
               </div>
               <h2>{j.company}</h2>
-              <p>
-                {j.role[lang]} · {j.team?.[lang]}
-              </p>
-              {i < EXPERIENCE.length - 1 && (
+              <p>{[j.role[lang], j.team?.[lang]].filter(Boolean).join(' · ')}</p>
+              {/* The first two share one stop, so there is no flight to skip between them. */}
+              {i > 0 && i < EXPERIENCE.length - 1 && (
                 <a data-skip className="skip-to-next" href={'#' + EXPERIENCE[i + 1].id}>
                   {tr('Đến thẳng', 'Skip flight to', '바로 이동')} {EXPERIENCE[i + 1].company} ↓
                 </a>
@@ -518,7 +536,7 @@ export default function Universe({ ready }: { ready: () => void }) {
                 {EXPERIENCE.map((entry, n) => (
                   <a
                     key={entry.id}
-                    href={'#' + chapters[n + works.length + 2]}
+                    href={'#' + (n ? entry.id : 'experience')}
                     aria-current={n === i ? 'step' : undefined}
                   >
                     {entry.period[lang].slice(0, 7)}

@@ -107,7 +107,7 @@ export default function Product({ index }: { index: number }) {
             >
               {name}
               <small>
-                {n === 1 ? t('Tham gia', 'Contributor', '참여') : t('Phụ trách', 'Owner', '전담')}
+                {n === 1 ? t('Tham gia', 'Contributor', '참여') : t('Làm chính', 'Lead', '주 담당')}
               </small>
             </button>
           ))}
@@ -420,7 +420,11 @@ function explain(id: string, t: Translate) {
       t('Tra cứu mã hàng.', 'Look up a product code.', '상품 코드 조회'),
       t('Chọn kỳ báo cáo.', 'Select a reporting period.', '보고 기간 선택'),
       t('Cập nhật truy vấn theo bộ lọc.', 'Refresh filtered data.', '필터로 갱신'),
-      t('Đối chiếu doanh thu với tồn kho.', 'Compare revenue and inventory.', '매출과 재고 비교'),
+      t(
+        'Đọc doanh thu của kỳ đã chọn.',
+        'Read the revenue for that period.',
+        '선택한 기간의 매출 확인',
+      ),
     ],
   }
   return lines[id]

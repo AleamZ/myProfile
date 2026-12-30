@@ -32,16 +32,16 @@ function mount() {
     </LanguageProvider>,
   )
 }
-it('matches 17 chapters, links and keyboard navigation with the V4 comparison', () => {
+it('matches 18 chapters, links and keyboard navigation with the V4 comparison', () => {
   mount()
   expect(Array.from(document.querySelectorAll('main > section'), (s) => s.id)).toEqual(chapters)
   expect(document.querySelector('.brand img')).toHaveAttribute('src', '/aleamz.png')
-  expect(chapters).toHaveLength(17)
+  expect(chapters).toHaveLength(18)
   expect(document.querySelector('footer [data-explore]')).toHaveAttribute('href', '#workspace')
   expect(document.querySelector('footer a:last-child')).toHaveAttribute('href', '/v4/#home')
   expect(document.querySelector('#home a[download]')).toHaveAttribute('href', cv)
   fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
-  expect(document.querySelectorAll('.jump-list a')).toHaveLength(17)
+  expect(document.querySelectorAll('.jump-list a')).toHaveLength(18)
   fireEvent.change(document.querySelector('.jump-list select')!, { target: { value: '0' } })
   expect(window.localStorage.getItem('universe-quality')).toBe('0')
   fireEvent.keyDown(window, { key: 'Escape' })
@@ -72,7 +72,7 @@ it.each(works)('opens $id directly and returns from a study', (p) => {
   history.replaceState(null, '', '#case/' + p.id)
   mount()
   const scope = within(screen.getByRole('dialog', { name: p.name }))
-  expect(scope.getAllByRole('listitem')).toHaveLength(4)
+  expect(document.querySelectorAll('.case-steps li')).toHaveLength(5)
   expect(scope.getByText('Outcome')).toBeInTheDocument()
   expect(scope.getByText(/Explore product|Visit website|Live demo/)).toHaveAttribute('href', p.href)
   fireEvent.click(scope.getByLabelText('Close'))
@@ -96,14 +96,24 @@ it.each([
 })
 
 it.each([
-  ['vi', 'Toàn bộ frontend khách hàng', 'Toàn bộ logic automation', 'Tôi không phụ trách backend'],
+  [
+    'vi',
+    'Trang khách hàng: tôi là người làm chính',
+    'Công cụ tự động: tôi tiếp nhận từ 04/2026',
+    'Backend không thuộc phần tôi phụ trách',
+  ],
   [
     'en',
-    'Customer frontend',
-    'Automation · Full ownership',
-    'Backend development was outside my scope',
+    'Customer site: I am the main developer',
+    'Automation tool: I took it over in April 2026',
+    'The backend was outside my scope',
   ],
-  ['ko', '고객용 프런트엔드 전체', '자동화 로직 전체', '백엔드는 담당하지 않았습니다'],
+  [
+    'ko',
+    '고객 사이트: 주 개발자로서',
+    '자동화 도구: 2026년 4월에 이어받아',
+    '백엔드는 담당하지 않았습니다',
+  ],
 ])('describes the GUILINK scope in %s', (lang, client, automation, backend) => {
   window.localStorage.setItem('pp-lang', lang)
   history.replaceState(null, '', '#case/guilink')
@@ -111,5 +121,5 @@ it.each([
   const dialog = screen.getByRole('dialog', { name: 'GUILINK' })
   for (const phrase of [client, 'CRM', automation, backend])
     expect(dialog).toHaveTextContent(phrase)
-  expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(3)
+  expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(4)
 })

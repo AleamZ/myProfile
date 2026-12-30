@@ -80,6 +80,7 @@ const calm: RigInput = {
   lean: 0,
   speed: 0,
   dive: 0,
+  guide: 0,
   steer: { x: 0, y: 0 },
   gaze: { x: 0, y: 0 },
   gazing: false,

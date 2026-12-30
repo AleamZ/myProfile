@@ -2,33 +2,18 @@ import { useEffect, useRef } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { useLang } from '../i18n/LanguageProvider'
 import { isWebsite, works, words } from './catalog'
-import { studies } from '../v5/studies'
+import CaseStory from '../cases/CaseStory'
 import Product from './Product'
 
 export default function Study({ index, close }: { index: number; close: () => void }) {
   const { lang } = useLang(),
     t = words(lang),
-    p = works[index],
-    s = studies(lang)[index]
+    p = works[index]
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     ref.current?.showModal()
     ref.current?.scrollTo(0, 0)
   }, [index])
-  const role =
-    'summary' in p
-      ? p.summary[lang]
-      : index === 3
-        ? t(
-            'Tôi xây dựng giao diện phòng nghe nhạc và các tính năng tương tác thời gian thực.',
-            'I built the listening room UI and its real-time interactions.',
-            '실시간 청취방 인터페이스를 개발했습니다.',
-          )
-        : t(
-            'Tôi phát triển phần phân tích mã và giao diện đồ thị.',
-            'I built the code analyzer and graph interface.',
-            '코드 분석기와 그래프 UI를 개발했습니다.',
-          )
   return (
     <dialog
       ref={ref}
@@ -61,20 +46,8 @@ export default function Study({ index, close }: { index: number; close: () => vo
             </a>
           )}
         </div>
-        <p className="responsibility">{role}</p>
         <Product key={p.id} index={index} />
-        <div className="reasoning">
-          {[
-            [t('Bài toán', 'Challenge', '과제'), s.problem],
-            [t('Cách giải quyết', 'Solution', '해결 방법'), s.solution],
-            [t('Kết quả', 'Outcome', '결과'), s.impact],
-          ].map(([title, body]) => (
-            <div key={title}>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </div>
-          ))}
-        </div>
+        <CaseStory id={p.id} />
         <a className="next-study" href={'#case/' + works[(index + 1) % works.length].id}>
           {t('Tiếp theo', 'Next project', '다음 프로젝트')} ·{' '}
           {works[(index + 1) % works.length].name} →

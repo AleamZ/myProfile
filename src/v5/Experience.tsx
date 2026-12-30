@@ -363,9 +363,7 @@ export default function Experience() {
                 {j.period[lang]}
               </div>
               <h2>{j.company}</h2>
-              <p>
-                {j.role[lang]} · {j.team?.[lang]}
-              </p>
+              <p>{[j.role[lang], j.team?.[lang]].filter(Boolean).join(' · ')}</p>
               <div className="job-track">
                 {EXPERIENCE.map((entry, n) => (
                   <a

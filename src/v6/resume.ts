@@ -2,7 +2,20 @@ import type { Lang } from '../i18n/lang'
 import { words } from './catalog'
 export function resume(lang: Lang) {
   const t = words(lang)
+  // A project continued at a second company has its own entry, "company/project".
   const tasks: Record<string, string[]> = {
+    'vppos/VPPOS System': [
+      t(
+        'Phát triển các màn hình nhân viên, lịch ca, chấm công và lời mời vào cửa hàng.',
+        'Build the staff, shift schedule, attendance and store invitation screens.',
+        '직원, 근무 일정, 출퇴근 및 매장 초대 화면을 개발합니다.',
+      ),
+      t(
+        'Xây dựng giao diện phiên thu ngân, kê khai thuế và hóa đơn điện tử.',
+        'Build the cashier session, tax declaration and e-invoice interfaces.',
+        '계산원 세션, 세금 신고 및 전자 세금계산서 화면을 구현합니다.',
+      ),
+    ],
     'VPPOS System': [
       t(
         'Phụ trách các phân hệ bán hàng, tồn kho và cấu hình hệ thống.',
@@ -19,14 +32,19 @@ export function resume(lang: Lang) {
       t(
         'Phát triển các mô-đun React và TypeScript dùng chung cho màn hình quản trị và cấu hình ERP theo kiến trúc micro frontend.',
         'Built reusable React and TypeScript modules for ERP administration and configuration using a micro frontend architecture.',
-        '마이크로 프런트엔드 구조로 ERP 관리 및 설정용 공통 React와 TypeScript 모듈을 개발했습니다.',
+        '마이크로 프론트엔드 구조로 ERP 관리 및 설정용 공통 React와 TypeScript 모듈을 개발했습니다.',
+      ),
+      t(
+        'Làm các màn hình nhân sự (cơ cấu tổ chức, nghỉ phép, chấm công) và hợp đồng điện tử, từ mẫu hợp đồng đến bước ký.',
+        'Build the HR screens for organization, leave and attendance, and the e-contract screens from templates to signing.',
+        '조직, 휴가, 근태 등 인사 화면과 템플릿부터 서명까지의 전자계약 화면을 개발합니다.',
       ),
     ],
     StreamCargo: [
       t(
-        'Xây dựng toàn bộ frontend cho khách hàng, từ tìm kiếm, mua hộ và đấu giá đến ví, thanh toán và theo dõi đơn.',
-        'Built the entire customer frontend for product search, assisted purchases, auctions, wallet payments and order tracking.',
-        '상품 검색, 구매 대행, 경매, 지갑 결제 및 주문 추적 등 고객용 프런트엔드 전체를 개발했습니다.',
+        'Làm chính phần frontend cho khách hàng: mua hộ, đấu giá, tiền cọc, ví và theo dõi đơn.',
+        'Main developer of the customer frontend: assisted purchases, auctions, deposits, the wallet and order tracking.',
+        '구매 대행, 경매, 보증금, 지갑, 주문 추적 등 고객용 프론트엔드의 주 개발을 맡고 있습니다.',
       ),
       t(
         'Tham gia phát triển CRM, quản lý kho tại Nhật Bản và Việt Nam, CMS và ứng dụng desktop dùng Electron.',
@@ -34,9 +52,9 @@ export function resume(lang: Lang) {
         'CRM, 일본 및 베트남 창고 관리, CMS와 Electron 데스크톱 앱을 함께 개발했습니다.',
       ),
       t(
-        'Phụ trách toàn bộ logic tự động hóa, từ ghi thao tác trình duyệt đến xếp hàng, kiểm tra trùng đơn và theo dõi kết quả.',
-        'Owned all automation logic, including browser action recording, task queues, duplicate order checks and result tracking.',
-        '브라우저 동작 기록, 작업 대기열, 중복 주문 검사와 결과 추적 등 자동화 로직 전체를 담당했습니다.',
+        'Làm chính công cụ tự động mua và đấu giá: xử lý lệnh, kiểm tra trùng đơn, trình sửa quy trình và trình ghi thao tác.',
+        'Main developer of the automated buying and bidding tool: task handling, duplicate checks, the workflow editor and the action recorder.',
+        '자동 구매·입찰 도구의 주 개발을 맡아 작업 처리, 중복 주문 검사, 워크플로 편집기, 동작 기록기를 만들고 있습니다.',
       ),
     ],
     BluetoothMobile: [
@@ -127,5 +145,7 @@ export function resume(lang: Lang) {
       ),
     ],
   ]
-  return { tasks, skills }
+  const tasksOf = (job: string, project: string): string[] | undefined =>
+    tasks[job + '/' + project] ?? tasks[project]
+  return { tasksOf, skills }
 }

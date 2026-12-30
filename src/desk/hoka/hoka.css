@@ -1,0 +1,588 @@
+/* ---- HOKA: Bloodfin Saga: a luminous pond, gold and coral ---- */
+.hk {
+  --accent: #f6c95c;
+  --on-accent: #2b1a02;
+  --accent-soft: #11525d;
+  --on-soft: #eafff9;
+  --track: #02202bd9;
+  --thumb: #f6c95c;
+  --glass: #03242fe0;
+  --line: #7fe6d64d;
+  height: 100%;
+  background: #042833;
+  color: #eafff9;
+}
+
+/* The widget on the desktop. */
+.hk-clip {
+  position: relative;
+}
+.hk-clip video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.desk .hk-clip button {
+  position: absolute;
+  right: 10px;
+  /* The other small windows cover the lower part on a low screen. */
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #02202bd9;
+  color: #fff;
+  box-shadow: 0 0 0 1px #ffffff40;
+}
+.desk .hk-clip button:hover {
+  background: #0c5f69;
+}
+.desk .hk-clip button[data-big='true'] {
+  inset: 0;
+  margin: auto;
+  width: 72px;
+  height: 72px;
+  background: #f6c95c;
+  color: #2b1a02;
+}
+.hk-clip svg {
+  width: 40%;
+  fill: currentColor;
+}
+
+.hk-app {
+  position: relative;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.hk .views button {
+  color: #eafff9;
+}
+.hk .views [aria-pressed='true'] {
+  color: #2b1a02;
+}
+.desk .hk :focus-visible {
+  outline-color: #fff;
+}
+.hk-top {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  right: 16px;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  pointer-events: none;
+}
+.hk-top > * {
+  pointer-events: auto;
+}
+.hk-top p {
+  padding: 5px 12px;
+  border-radius: 9px;
+  background: #02202bb3;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* ---- The pond ---- */
+.hk-pond {
+  position: relative;
+  min-height: calc(100cqh - 52px);
+  display: grid;
+  grid-template: 66px minmax(190px, 1fr) auto auto / 1fr minmax(340px, 1.3fr) 1fr;
+  grid-template-areas: '. . .' 'father nest mother' 'pick0 talk pick1' 'shelf shelf shelf';
+  gap: 0 18px;
+  align-items: end;
+  overflow: hidden;
+}
+.hk-pond[hidden] {
+  display: none;
+}
+.hk-water,
+.hk-pond > canvas {
+  position: absolute;
+  inset: 0;
+  grid-area: 1/1/4/-1;
+  width: 100%;
+  height: 100%;
+}
+.hk-water canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.hk-water {
+  background: #06414b url(/projects/hoka/assets/lagoon.webp) 50% 70% / 330% auto;
+}
+.hk-pond > canvas {
+  pointer-events: none;
+}
+.hk-slot {
+  align-self: stretch;
+}
+.hk-slot.father {
+  grid-area: father;
+  margin: 30px 0 6px 18px;
+}
+.hk-slot.mother {
+  grid-area: mother;
+  margin: 30px 18px 6px 0;
+}
+.hk-slot.nest {
+  grid-area: nest;
+  position: relative;
+  margin-bottom: 12px;
+}
+.hk-wheel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: hk-rise 0.5s both;
+}
+@keyframes hk-rise {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+.hk-wheel :is(path, circle) {
+  fill: none;
+  stroke: #bdf5ea;
+  stroke-width: 1.4;
+  opacity: 0.4;
+}
+.hk-wheel .on {
+  stroke: #ffd977;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1;
+  stroke-dasharray: 8 7;
+  animation: hk-flow 1s linear infinite;
+}
+.hk-wheel .tip {
+  stroke-dasharray: none;
+  animation: none;
+}
+@keyframes hk-flow {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+.hk-wheel g {
+  opacity: 0.62;
+}
+.hk-wheel g circle {
+  fill: #03242f;
+  opacity: 0.86;
+}
+.hk-wheel .picked,
+.hk-wheel .picked circle {
+  opacity: 1;
+}
+.hk-wheel .picked circle {
+  stroke: #ffd977;
+  stroke-width: 2.6;
+}
+.hk-pick,
+.hk-talk {
+  position: relative;
+  border-radius: 14px;
+  background: var(--glass);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.desk .hk-pick {
+  grid-area: pick0;
+  margin-left: 16px;
+  padding: 10px 10px 12px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.desk .hk-pick[data-side='1'] {
+  grid-area: pick1;
+  margin: 0 16px 0 0;
+}
+.hk-pick legend {
+  float: left;
+  grid-column: 1/-1;
+  padding: 0 4px 2px;
+  font-weight: 600;
+}
+.desk .hk-pick button {
+  min-height: 72px;
+  padding: 6px 0 5px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.hk-pick img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 4px;
+  transition: transform 0.2s;
+}
+.hk-pick button:hover img {
+  transform: translateY(-3px) scale(1.12);
+}
+.desk .hk-pick [aria-pressed='true'] {
+  background: #0d4c57;
+  box-shadow: inset 0 0 0 2px var(--glow);
+  font-weight: 700;
+}
+.hk-pond[data-busy='true'] :is(.hk-pick, .hk-shelf) button {
+  opacity: 0.6;
+}
+.hk-talk {
+  grid-area: talk;
+  padding: 14px 18px 16px;
+  text-align: center;
+}
+.hk h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.hk-talk h2 {
+  color: #ffe3a0;
+}
+.hk-talk h2 + div {
+  min-height: 68px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 4px 0 10px;
+  line-height: 1.45;
+}
+.hk-parts {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  gap: 4px 28px;
+}
+.hk-parts li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hk-parts img {
+  width: 22px;
+  height: 22px;
+}
+.hk-parts b {
+  font-weight: 700;
+}
+.desk .hk-hatch {
+  min-width: 210px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+  background: linear-gradient(#ffe08a, #efb53e);
+  box-shadow:
+    0 3px 0 #9c6a12,
+    0 10px 26px -8px #ffcf5e99;
+}
+.desk .hk-hatch:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #9c6a12;
+}
+.desk .hk-hatch[aria-disabled='true'] {
+  background: #12525d;
+  color: #eafff9;
+  box-shadow: none;
+  cursor: default;
+}
+.hk-shelf {
+  grid-area: shelf;
+  position: relative;
+  margin-top: 14px;
+  height: 78px;
+  display: grid;
+  grid-template: auto auto / 232px minmax(0, 1fr);
+  align-content: center;
+  gap: 0 20px;
+  padding: 0 16px;
+  background: #021a23f0;
+}
+.hk-shelf h3 {
+  align-self: end;
+  font-size: 15px;
+  font-weight: 600;
+}
+.hk-shelf p {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.hk-shelf ul {
+  grid-area: 1/2/3/3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 70px;
+  padding: 0 4px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #2c8088 transparent;
+}
+.desk .hk-shelf button {
+  display: block;
+  width: 92px;
+  height: 56px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #0a3d48;
+}
+.desk .hk-shelf button:hover {
+  background: #12606b;
+}
+.desk .hk-shelf [aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #f6c95c;
+}
+.hk-shelf img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---- Footage and pictures ---- */
+.hk-film {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 216px;
+  gap: 14px 20px;
+  padding: 12px 16px 28px;
+}
+.hk-film h2 {
+  grid-column: 1/-1;
+}
+.hk-film figure {
+  position: relative;
+}
+.hk-film :is(video, figure img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  max-height: calc(100cqh - 90px);
+  object-fit: contain;
+  border-radius: 12px;
+  background: #021a23;
+}
+.desk .hk-play {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  min-height: 52px;
+  gap: 12px;
+  font-size: 16px;
+}
+.hk-play svg {
+  width: 13px;
+  fill: currentColor;
+}
+.hk-film p {
+  min-height: 3em;
+  margin-bottom: 12px;
+}
+.hk-film ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.hk-film li:first-child {
+  grid-column: 1/-1;
+}
+.desk .hk-film li button {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.hk-film li img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  aspect-ratio: 2;
+  object-fit: cover;
+}
+.hk-film li [aria-pressed='true'] {
+  box-shadow: 0 0 0 3px #f6c95c;
+}
+
+/* ---- How I made it ---- */
+.hk-about {
+  padding: 84px clamp(20px, 5cqw, 56px) 40px;
+}
+.hk-about figure {
+  margin: 0 0 28px;
+}
+.hk-about figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.hk-about figcaption {
+  padding-top: 8px;
+  font-size: 14px;
+}
+
+@container app (max-width: 900px) and (min-width: 561px) {
+  .hk-pond {
+    grid-template-columns: clamp(186px, 26cqw, 230px) 1fr clamp(186px, 26cqw, 230px);
+    gap: 0 10px;
+  }
+  .desk .hk-pick {
+    margin-left: 10px;
+    padding: 8px 6px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .hk-pick legend {
+    grid-column: 1;
+    align-self: center;
+    padding: 0 0 0 4px;
+  }
+  .desk .hk-pick button {
+    min-height: 50px;
+    padding: 2px 0;
+    font-size: 13px;
+  }
+  .desk .hk-pick[data-side='1'] {
+    margin-right: 10px;
+  }
+  .hk-pick img {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 1px;
+  }
+  .hk-talk {
+    padding: 10px 10px 12px;
+  }
+  .hk-talk h2 {
+    font-size: 19px;
+  }
+  .hk-parts {
+    gap: 2px 14px;
+  }
+  .hk-film {
+    grid-template-columns: minmax(0, 1fr) 168px;
+  }
+}
+@container app (max-height: 500px) and (min-width: 561px) {
+  .hk-pond {
+    grid-template-rows: 56px max(136px, calc(100cqh - 236px)) auto auto;
+  }
+  .hk-talk h2 + div {
+    min-height: 54px;
+    padding: 2px 0 8px;
+  }
+  .desk .hk-hatch {
+    min-height: 44px;
+  }
+  .hk-shelf {
+    margin-top: 10px;
+  }
+}
+@container app (max-width: 560px) {
+  .hk-top {
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .desk .hk-top .views button {
+    min-height: 44px;
+  }
+  .hk-pond {
+    min-height: calc(100cqh - 40px);
+    grid-template: 92px minmax(72px, 0.6fr) minmax(130px, 1.2fr) auto auto auto auto / 1fr 1fr;
+    grid-template-areas: '. .' 'father mother' 'nest nest' 'pick0 pick0' 'pick1 pick1' 'talk talk' 'shelf shelf';
+    gap: 0 8px;
+  }
+  .hk-slot.father {
+    margin: 4px 0 0 12px;
+  }
+  .hk-slot.mother {
+    margin: 4px 12px 0 0;
+  }
+  .hk-pick {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .desk .hk-pick,
+  .desk .hk-pick[data-side='1'] {
+    margin: 0;
+    padding: 6px 10px 4px 12px;
+    grid-template-columns: 56px repeat(5, minmax(0, 1fr));
+    align-items: center;
+  }
+  .hk-pick legend {
+    grid-column: 1;
+    padding: 0;
+  }
+  .desk .hk-pick button {
+    min-height: 48px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 1px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .hk-pick img {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+  .hk-talk {
+    border-radius: 0;
+    box-shadow: none;
+    padding: 8px 14px 14px;
+  }
+  .hk-talk h2 {
+    font-size: 19px;
+  }
+  .desk .hk-hatch {
+    width: 100%;
+  }
+  .hk-shelf {
+    margin: 0;
+    height: auto;
+    grid-template: auto auto auto / 1fr;
+    padding: 10px 14px 8px;
+  }
+  .hk-shelf ul {
+    grid-area: auto;
+  }
+  .hk-film {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hk-film p {
+    min-height: 0;
+  }
+  .hk-film ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .hk-film li:first-child {
+    grid-column: auto;
+  }
+  .desk .hk-play {
+    left: 12px;
+    bottom: 12px;
+  }
+}

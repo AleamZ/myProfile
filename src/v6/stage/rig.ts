@@ -194,6 +194,31 @@ const home: Beat = {
   },
 }
 
+// Shows the pictures of the story, then turns back to the visitor.
+const guiding: Beat = {
+  key: 1.9,
+  write(t, p, live, { mobile }) {
+    const show = track(t, [8.6, 0.5, 0, 1.3, 1, 3.9, 1, 4.8, 0]),
+      up = mobile ? 1 : 0.35
+    const sway = track(t, [8.6, 4.9, 0, 6, 1, 7.4, -0.6, 8.4, 0])
+    p.root(0.02, 0.16 * show, -0.03 * show - 0.03 * sway, 0)
+    p.torso(-0.02, 0.18 * show, -0.09 * show - 0.08 * sway).shift(0.07 * show + 0.06 * sway, 0, 0)
+    p.head(0.02 - 0.1 * up * show, 0.05 * show, 0.08 * show + 0.1 * sway)
+    p.look(0.85 * show, 0.05 + 0.55 * up * show, 1 - 0.7 * show)
+    p.hand(R, 1.12 + 0.3 * show, -1.12 + (0.62 + 0.35 * up) * show, 0.24 + 0.24 * show)
+    p.pole(R, 0.8, -0.6, -0.7).palm(R, -0.6 + 0.6 * show, 0.9 * show, 0.1 + 0.45 * show)
+    p.grip(R, 0.3 - 0.25 * show, 0.4 - 0.28 * show, 0.2, 0.25 + 0.45 * show)
+    p.wrist(R, -0.25 * show, 0.1)
+    p.hand(L, 1, -1.04, 0.2, 0.5).pole(L, 1, 0.12, -0.5).palm(L, -1, -0.35, -0.1)
+    p.wrist(L, 0.35, -0.2)
+    p.leg(L, -0.4 + 0.1 * sway, 0.05, 0.7 - 0.16 * sway, 0.34, -0.1)
+    p.leg(R, 0.04 + 0.1 * sway, 0.12, 0.18 - 0.08 * sway, 0.22, 0.14)
+    live.leg(L, 0.08 * wave(t, 3.3), 0, -0.07 * wave(t, 3.3, 0.2), 0)
+    live.leg(R, -0.07 * wave(t, 3.3), 0, 0.06 * wave(t, 3.3, 0.2), 0)
+    return show > 0.4 ? 'happy' : 'neutral'
+  },
+}
+
 // Seated on the right end of the desk, the monitor is at its -X side.
 const work: Beat = {
   key: 1,
@@ -981,7 +1006,7 @@ function saccade(t: number, axis: number) {
 // Exact response of an underdamped spring pushed at contact.
 const settle = (u: number) => (u >= 0 && u < 3 ? Math.exp(-6.4 * u) * Math.sin(u * 14) : 0)
 
-const presences = beats.length + 11
+const presences = beats.length + 12
 const WORK = beats.length,
   GUILINK = WORK + 1,
   SALES = WORK + 2,
@@ -990,6 +1015,7 @@ const WORK = beats.length,
   DIVE = WORK + 5,
   READING = WORK + 6,
   DELIGHT = WORK + 7,
+  GUIDE = WORK + 11,
   AROUND = WORK + 8,
   YAWN = WORK + 9,
   FUN = WORK + 10
@@ -1059,6 +1085,7 @@ export function createRig(robot: Robot): Rig {
     wanted[WORK] = clamp(input.workspace)
     wanted[GUILINK] = clamp(input.guilink)
     wanted[SALES] = clamp(input.sales)
+    wanted[GUIDE] = clamp(input.guide)
     const dive = clamp(input.dive),
       drive = Math.min(1, Math.abs(input.travel) * 1.3)
     const calm = input.still ? 0 : (1 - dive) * (1 - clamp(input.arch * 3))
@@ -1281,6 +1308,7 @@ export function createRig(robot: Robot): Rig {
       override(work, weight[WORK], input)
       override(parcel, weight[GUILINK], input)
       override(growth, weight[SALES], input)
+      override(guiding, weight[GUIDE], input)
       react(input, cycle)
       travel(input)
 

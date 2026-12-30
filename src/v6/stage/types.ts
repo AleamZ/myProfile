@@ -102,6 +102,7 @@ export type RigInput = {
   lean: number // -1..1, screen direction of the current flight times arch
   speed: number // chapters per second, signed, clamped to -5..5
   dive: number // 0..1 inside the tunnel between employers, camera behind the robot
+  guide: number // 0..1 leading through the story, the pictures at +X (above it on a phone)
   steer: { x: number; y: number } // -1..1 piloting inside the tunnel
   gaze: { x: number; y: number } // -1..1 target the robot looks at, +x screen right, +y up
   gazing: boolean // the pointer moved recently

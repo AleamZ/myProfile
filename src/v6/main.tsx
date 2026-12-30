@@ -1,12 +1,9 @@
 import { createRoot } from 'react-dom/client'
 import { LanguageProvider } from '../i18n/LanguageProvider'
-import '@fontsource-variable/manrope'
-import '../v3/style.css'
-import '../v5/cinema.css'
-import '../v5/universe.css'
-import './engineering.css'
 const boot = document.getElementById('boot')!
-const brief = boot.classList.contains('boot-brief')
+const look = document.documentElement.dataset.look
+const brief = look === 'recruiter'
+const light = look === 'desk'
 const label = document.getElementById('boot-label')!
 const count = document.getElementById('boot-count')!
 const messages = {
@@ -26,7 +23,7 @@ function ready() {
   count.textContent = '03 / 03'
   label.textContent = messages[2]
   container.inert = false
-  if (reduced) {
+  if (reduced || light) {
     boot.remove()
     return
   }
@@ -52,11 +49,13 @@ const root = createRoot(container, {
     failure()
   },
 })
-;(brief ? import('./Recruiter') : import('./Universe'))
+const page = () =>
+  brief ? import('./Recruiter') : light ? import('../desk/Desk') : import('./Universe')
+page()
   .then(({ default: Page }) => {
     boot.dataset.step = '2'
     count.textContent = '02 / 03'
-    label.textContent = messages[brief ? 1 : 0]
+    if (!light) label.textContent = messages[brief ? 1 : 0]
     root.render(
       <LanguageProvider>
         <Page ready={ready} />

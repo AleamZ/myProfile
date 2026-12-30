@@ -1,3 +1,4 @@
+import './styles'
 import { useEffect, useState, lazy, Suspense } from 'react'
 import { ArrowUpRight, Download, Orbit, Printer } from 'lucide-react'
 import { useLang } from '../i18n/LanguageProvider'
@@ -19,7 +20,7 @@ export default function Recruiter({ ready }: { ready: () => void }) {
     return () => window.removeEventListener('hashchange', onHash)
   }, [ready])
 
-  const { tasks, skills } = resume(lang)
+  const { tasksOf, skills } = resume(lang)
   const contact = [
     [tr('Ngày sinh', 'Date of birth', '생년월일'), '14/08/2002'],
     [tr('Giới tính', 'Gender', '성별'), tr('Nam', 'Male', '남성')],
@@ -36,7 +37,7 @@ export default function Recruiter({ ready }: { ready: () => void }) {
       <div className="brief-top">
         <a href={modeLink(false)}>
           <Orbit size={19} />
-          Universe
+          Portfolio
         </a>
         <select
           aria-label="Language"
@@ -84,7 +85,7 @@ export default function Recruiter({ ready }: { ready: () => void }) {
           {tr(
             'Trong ba năm tới, tôi đặt mục tiêu trở thành Senior Frontend Developer. Tôi muốn đào sâu JavaScript, React và Next.js, cải thiện tốc độ tải trang và xây dựng các thành phần dễ bảo trì. Tôi hướng tới việc cùng đội ngũ thiết kế kiến trúc frontend và đơn giản hóa những quy trình phức tạp cho người dùng.',
             'My goal is to become a Senior Frontend Developer within three years. I am deepening my expertise in JavaScript, React and Next.js, with a focus on faster page loads and maintainable components. I want to help shape frontend architecture and make complex workflows easier for users.',
-            '향후 3년 안에 시니어 프런트엔드 개발자로 성장하는 것이 목표입니다. JavaScript, React, Next.js 역량을 심화하고 로딩 속도와 유지보수성을 개선하며 프런트엔드 설계와 사용자 경험 개선에 기여하고 싶습니다.',
+            '향후 3년 안에 시니어 프론트엔드 개발자로 성장하는 것이 목표입니다. JavaScript, React, Next.js 역량을 심화하고 로딩 속도와 유지보수성을 개선하며 프론트엔드 설계와 사용자 경험 개선에 기여하고 싶습니다.',
           )}
         </p>
         <h2>{tr('Học vấn', 'Education', '학력')}</h2>
@@ -104,10 +105,11 @@ export default function Recruiter({ ready }: { ready: () => void }) {
             <div>
               <h3>{j.company}</h3>
               <div className="position">
-                {j.role[lang]} · {j.team?.[lang]}
+                {[j.role[lang], j.team?.[lang]].filter(Boolean).join(' · ')}
               </div>
               {j.projects.map((p) => {
-                const product = jobProject(p.name)
+                const product = jobProject(p.name),
+                  lines = tasksOf(j.id, p.name)
                 const title = p.name === 'StreamCargo' ? 'StreamCargo / GUILINK' : p.name
                 const tech =
                   p.name === 'StreamCargo'
@@ -134,9 +136,9 @@ export default function Recruiter({ ready }: { ready: () => void }) {
                       </strong>
                     )}
                     <div className="stack">{tech.join(' · ')}</div>
-                    {tasks[p.name] ? (
+                    {lines ? (
                       <ul>
-                        {tasks[p.name].map((line) => (
+                        {lines.map((line) => (
                           <li key={line}>{line}</li>
                         ))}
                       </ul>

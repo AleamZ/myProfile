@@ -40,7 +40,7 @@ h1:hover b {
     padding: 0;
   }
   main > section.project:nth-child(odd) .copy,
-  main > section.career:nth-child(odd) .copy,
+  main > section#smew-tech .copy,
   #skills .copy {
     margin-left: auto;
     padding-left: 2%;
@@ -127,8 +127,7 @@ dialog:is(.console-v5, .v5-study) {
 .job-track,
 .clusters,
 .skill-links,
-.quick-commands,
-.v5-study ol {
+.quick-commands {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -138,8 +137,7 @@ dialog:is(.console-v5, .v5-study) {
 }
 .job-track a,
 .clusters button,
-.quick-commands button,
-.v5-study li {
+.quick-commands button {
   padding: 8px 13px;
   border: 1px solid var(--edge);
   border-radius: 22px;
@@ -321,15 +319,6 @@ dialog::backdrop {
   color: var(--mint);
   font-size: 19px;
 }
-.v5-study ol {
-  list-style: none;
-  padding: 0;
-  gap: 9px;
-}
-.v5-study li + li:before {
-  content: '→ ';
-  color: var(--mint);
-}
 .next-study {
   margin-top: 36px;
   border-top: 1px solid var(--edge);
@@ -462,8 +451,8 @@ dialog::backdrop {
   pointer-events: none;
 }
 
-/* Reserve travel distance only for the two WebGL flights. */
-html:not(.no-gl) :is([data-version='5'],[data-version='6']):not(.still) .career + .career {
+/* Reserve travel distance only for the two WebGL flights. The first two jobs share a stop. */
+html:not(.no-gl) :is([data-version='5'],[data-version='6']):not(.still) .career + .career + .career {
   margin-top: 140svh;
 }
 
@@ -557,27 +546,6 @@ html:not(.no-gl) :is([data-version='5'],[data-version='6']):not(.still) .career 
   width: clamp(34px, 3.5vw, 44px);
   height: auto;
   border-radius: 50%;
-}
-
-.v5-study .study-scope {
-  border-top: 1px solid var(--edge);
-  margin-top: 26px;
-  padding-top: 22px;
-}
-.study-scope h4 {
-  display: flex;
-  gap: 12px;
-  font-size: clamp(18px, 2.2vw, 23px);
-  line-height: 1.35;
-  margin: 0 0 6px;
-}
-.study-scope h4 span, .study-scope small {color: var(--mint)}
-.study-scope small {font: 13px/1.6 monospace}
-.v5-study .study-example {
-  border-left: 2px solid var(--ice);
-  background: #98e5ff0a;
-  padding: 12px 16px;
-  color: #d3effa;
 }
 
 /* Feather the fixed navigation into the scene as titles pass underneath. */

@@ -17,6 +17,13 @@ beforeEach(() => {
       disconnect() {}
     },
   )
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true
   }
@@ -34,7 +41,9 @@ function mount(child: ReactNode) {
 }
 it('keeps the chapter map, V6 product links and interactive AI approval', () => {
   mount(<Universe ready={vi.fn()} />)
-  expect(Array.from(document.querySelectorAll('main > section'), (el) => el.id)).toEqual(chapters)
+  expect(
+    Array.from(document.querySelectorAll('main > section, main > #story'), (el) => el.id),
+  ).toEqual(chapters)
   expect(screen.getByLabelText('Recruiter mode')).toHaveAttribute('href', '?mode=recruiter')
   expect(document.querySelector('a[href^="/v4/"]')).toBeNull()
   expect(screen.getByText(/Skip tunnels/)).toHaveAttribute('href', '#education')
@@ -90,7 +99,7 @@ it.each(['vi', 'en', 'ko'])('presents a lightweight resume in %s', (lang) => {
   const ready = vi.fn()
   mount(<Recruiter ready={ready} />)
   expect(ready).toHaveBeenCalled()
-  expect(document.querySelectorAll('.employment')).toHaveLength(3)
+  expect(document.querySelectorAll('.employment')).toHaveLength(4)
   expect(document.querySelector('.identity img')).toHaveAttribute('src', '/portrait.png')
   expect(screen.getByText('2020 – 2024')).toBeVisible()
   expect(screen.getByText('StreamCargo / GUILINK')).toHaveAttribute('href', '#case/guilink')
