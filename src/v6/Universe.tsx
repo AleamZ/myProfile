@@ -30,7 +30,6 @@ import { EXPERIENCE } from '../data/experience'
 import { motion } from '../v5/motion'
 import 'lenis/dist/lenis.css'
 import { jobProject, modeLink } from './catalog'
-import LookSelect from './LookSelect'
 
 import { BriefcaseBusiness } from 'lucide-react'
 const text = {
@@ -281,7 +280,6 @@ export default function Universe({ ready }: { ready: () => void }) {
           >
             {paused ? <Play /> : <Pause />}
           </button>
-          <LookSelect now="universe" chapter={chapters[active]} />
           <select
             aria-label="Language"
             value={lang}

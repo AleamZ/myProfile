@@ -1,4 +1,4 @@
-/* The pictures, films and the Pascal program of the journey, in both styles. */
+/* The pictures, films and the Pascal program of the journey. */
 .st-name {
   position: absolute;
   inset: auto 0 0;
@@ -88,7 +88,7 @@ a.st-shot:hover .st-name {
   min-height: 64px;
   padding: 8px 12px 8px 20px;
 }
-/* Two classes: each style has its own rules for every paragraph. */
+/* Two classes: the site has its own rules for every paragraph. */
 .st-viewer .st-bar p {
   max-width: none;
   flex: 1;

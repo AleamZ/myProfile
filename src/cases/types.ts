@@ -39,7 +39,7 @@ export interface Decision {
   table?: Table
   runs?: Runs
 }
-/** One project, told once for both looks. Every statement comes from the project's source. */
+/** One project, told once for every edition. Every statement comes from the project's source. */
 export interface Case {
   context: Localized
   period: Localized

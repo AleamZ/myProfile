@@ -5,7 +5,7 @@ import { cases } from '.'
 import type { Decision, Picture, Runs, Share, System, Table } from './types'
 import './cases.css'
 
-/** The full case study of one project. Each look sets its own colours in cases.css. */
+/** The full case study of one project. Each edition sets its own colours in cases.css. */
 export default function CaseStory({ id }: { id: string }) {
   const { lang } = useLang()
   const say = (text: Localized) => text[lang]

@@ -4,68 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#071116" />
-    <script id="pick">
-      // Chooses the style before anything is painted: a link that names one, then the visitor's own
-      // pick, then a recent draw. Weak devices get the desktop style and everyone else a fair draw.
-      ;(() => {
-        const query = new URLSearchParams(location.search)
-        const known = (style) => (['universe', 'desk'].includes(style) ? style : '')
-        const read = (store, key) => {
-          try {
-            return window[store].getItem(key) || ''
-          } catch {
-            return ''
-          }
-        }
-        const write = (store, key, value) => {
-          try {
-            window[store].setItem(key, value)
-            return true
-          } catch {
-            return false
-          }
-        }
-        const choose = () => {
-          if (query.get('mode') === 'recruiter') return 'recruiter'
-          const forced = known(query.get('style'))
-          if (forced) {
-            // The tab remembers it, so the address can stay clean. Without storage it has to stay.
-            if (write('sessionStorage', 'pp-style', forced)) {
-              query.delete('style')
-              const rest = query.toString()
-              history.replaceState(
-                history.state,
-                '',
-                location.pathname + (rest && '?' + rest) + location.hash,
-              )
-            }
-            return forced
-          }
-          const picked =
-            known(read('sessionStorage', 'pp-style')) || known(read('localStorage', 'pp-style'))
-          if (picked) return picked
-          const [drawn, at] = read('localStorage', 'pp-style-drawn').split(':')
-          let style = Date.now() - at < 30 * 60 * 1000 && known(drawn)
-          if (!style) {
-            const { connection, deviceMemory, hardwareConcurrency } = navigator
-            const weak =
-              connection?.saveData ||
-              deviceMemory <= 2 ||
-              hardwareConcurrency <= 2 ||
-              !window.WebGL2RenderingContext ||
-              matchMedia('(prefers-reduced-motion: reduce)').matches
-            if (weak) return 'desk'
-            style = Math.random() < 0.5 ? 'universe' : 'desk'
-          }
-          write('localStorage', 'pp-style-drawn', style + ':' + Date.now())
-          return style
-        }
-        const look = choose()
-        document.documentElement.dataset.look = look
-        if (look === 'desk')
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#a3b48f')
-      })()
-    </script>
     <title>Nguyen Tien Dat · Frontend Developer · The Engineering Universe — AleamZ</title>
     <meta
       name="description"
@@ -97,9 +35,6 @@
       body {
         margin: 0;
         background: #071116;
-      }
-      [data-look='desk'] body {
-        background: #a3b48f;
       }
       #boot {
         --part: 0.3333;
@@ -261,33 +196,6 @@
       #boot.boot-brief :is(.boot-meta, #boot-count) {
         color: #225983;
       }
-      /* The desktop style is light enough to skip the loading screen. A plain note shows if the
-         network is slow. */
-      [data-look='desk'] #boot {
-        background: #a3b48f;
-        color: #10261a;
-        transition: none;
-      }
-      [data-look='desk'] #boot:before,
-      [data-look='desk'] #boot:after,
-      [data-look='desk'] :is(.boot-orbit, .boot-title, .boot-track, #boot-count) {
-        display: none;
-      }
-      [data-look='desk'] #boot .boot-core {
-        visibility: hidden;
-        animation: boot-late 0s 1.2s forwards;
-      }
-      [data-look='desk'] .boot-meta {
-        justify-content: center;
-        margin-top: 12px;
-        font-size: 16px;
-        color: inherit;
-      }
-      @keyframes boot-late {
-        to {
-          visibility: visible;
-        }
-      }
       #boot.boot-brief :is(.boot-title, .boot-orbit:before),
       #boot-retry[hidden] {
         display: none;
@@ -304,9 +212,6 @@
         #boot .boot-orbit:before {
           animation: none;
           transition: none;
-        }
-        [data-look='desk'] #boot .boot-core {
-          visibility: visible;
         }
       }
       @media (max-height: 380px) {
@@ -372,7 +277,8 @@
     <script>
       ;(() => {
         const boot = document.getElementById('boot')
-        if (document.documentElement.dataset.look === 'recruiter') boot.classList.add('boot-brief')
+        const brief = new URLSearchParams(location.search).get('mode') === 'recruiter'
+        if (brief) boot.classList.add('boot-brief')
         let lang = navigator.language.slice(0, 2)
         try {
           lang = localStorage.getItem('pp-lang') || lang

@@ -15,12 +15,6 @@
 .v5-study .case {
   --case-accent: #82f2e4;
 }
-:is(.story, .gl) .case {
-  --case-accent: var(--accent, #12734a);
-}
-.mt .case {
-  --case-accent: #ffb0d0;
-}
 .case.case .case-lead {
   max-width: 62ch;
   margin: 0;

@@ -1,14 +1,9 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { LanguageProvider } from '../i18n/LanguageProvider'
-import Journey from '../desk/journey/Journey'
+import { expect, it } from 'vitest'
 import { flightAt, fold, yearAt } from './flight'
 import { draw, mostFrequent } from './pascal'
 import { stops } from './stops'
 import { chapters } from '../v6/catalog'
 
-// The globe needs a real canvas. Here only the story beside it is tested.
-vi.mock('../desk/journey/Globe', () => ({ default: () => <p>globe</p> }))
 const files = Object.keys(import.meta.glob('/public/story/*'))
 const texts = (value: unknown): Record<string, string>[] =>
   !value || typeof value !== 'object'
@@ -16,15 +11,6 @@ const texts = (value: unknown): Record<string, string>[] =>
     : 'vi' in value
       ? [value as Record<string, string>]
       : Object.values(value).flatMap(texts)
-
-beforeEach(() => {
-  localStorage.setItem('pp-lang', 'en')
-  vi.stubGlobal('matchMedia', () => ({ matches: true }))
-})
-afterEach(() => {
-  vi.unstubAllGlobals()
-  localStorage.clear()
-})
 
 it('is told in order, in three languages, with files that exist', () => {
   const years = stops.map((stop) => stop.year)
@@ -69,19 +55,4 @@ it('answers like the 2017 program', () => {
   expect(mostFrequent([1, 2, 2, 3, 2])).toBe('so2 xuat hien nhieu nhat 3 lan')
   const row = draw(10, () => 0.999)
   expect(row).toEqual(new Array(10).fill(10))
-})
-it('goes from the years to the map and back in the desktop style', () => {
-  const props = { shown: true, open: vi.fn(), go: { section: 'korea' } }
-  render(
-    <LanguageProvider>
-      <Journey {...(props as unknown as Parameters<typeof Journey>[0])} />
-    </LanguageProvider>,
-  )
-  const korea = { name: stops.find((stop) => stop.id === 'korea')!.title.en }
-  expect(screen.getByRole('heading', korea)).toBeVisible()
-  const views = within(screen.getByRole('banner'))
-  fireEvent.click(views.getByRole('button', { name: 'Map' }))
-  expect(screen.getByText('globe')).toBeVisible()
-  fireEvent.click(views.getByRole('button', { name: 'Story' }))
-  expect(screen.getByRole('heading', korea)).toBeVisible()
 })
